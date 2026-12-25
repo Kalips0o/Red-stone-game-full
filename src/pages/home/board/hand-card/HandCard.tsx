@@ -7,6 +7,7 @@ import { getStyleRotation } from '@/pages/home/board/hand-card/get-style-rotatio
 import type { ICard } from '@/card.types';
 import { useGameSession } from '@/store/game/use-game-session';
 import { Card } from '@/components/ui/cards/Card';
+import { AbilityNote } from '@/components/ui/cards/AbilityNote';
 import { getCardBack } from '@/constants/game/campaign.constants';
 import { useMatchModeStore } from '@/store/match-mode.store';
 
@@ -84,9 +85,12 @@ export function HandCard({
         attack={isOpponent ? undefined : card.attack}
         health={isOpponent ? undefined : card.health}
         imageUrl={isHided ? getCardBack(stageId, isOnline) : card.imageUrl}
+        type={isHided ? undefined : card.type}
+        ability={isHided ? undefined : card.ability}
         isInHand={true}
         isHovered={isHovered}
       />
+      {isHovered && !isHided && <AbilityNote card={card} />}
     </motion.button>
   );
 }

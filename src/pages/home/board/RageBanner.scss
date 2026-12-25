@@ -1,0 +1,59 @@
+.board-theme > .rage-banner {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 3vw, 48px);
+  padding: 0 5vw;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, transparent 20%, #2b0508f2 34%, #2b0508f2 66%, transparent 80%),
+    radial-gradient(circle at 50% 50%, #b3121833, #0a0306d9 75%);
+}
+
+.rage-banner img {
+  width: clamp(170px, 42vh, 380px);
+  aspect-ratio: 1;
+  object-fit: contain;
+  filter: drop-shadow(0 0 34px #ff3b2fb0);
+}
+
+.rage-banner__copy {
+  max-width: 31rem;
+  color: #ffe9d2;
+}
+
+.rage-banner__copy p {
+  margin: 0;
+  color: #ffb199;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.rage-banner__copy h2 {
+  margin: 0.1em 0 0.22em;
+  color: #fff0d0;
+  font: 400 clamp(2rem, 4.6vw, 3.9rem) / 0.98 Forum, Georgia, serif;
+  text-shadow: 0 0 34px #ff4a35;
+  text-wrap: balance;
+}
+
+.rage-banner__copy span {
+  font-size: clamp(0.9rem, 1.5vw, 1.1rem);
+  line-height: 1.4;
+}
+
+.player-info--raging .player-image {
+  animation: rage-glow 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes rage-glow {
+  from { filter: drop-shadow(0 0 5px #ff3b2f80); }
+  to { filter: drop-shadow(0 0 20px #ff3b2f) saturate(1.2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .player-info--raging .player-image { animation: none; filter: drop-shadow(0 0 14px #ff3b2f); }
+}

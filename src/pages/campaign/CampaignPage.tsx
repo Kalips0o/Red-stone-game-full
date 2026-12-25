@@ -1,11 +1,12 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Check, Droplet, Heart, Lock, Swords } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Droplet, Flame, Heart, Lock, Swords } from 'lucide-react'
 import { api, type CampaignProgress } from '@/api/client'
 import { Heading } from '@/components/ui/heading/Heading'
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher'
 import { getArena } from '@/constants/game/arena.constants'
 import { CAMPAIGN_STAGES, TRAINING_STAGE, getCampaignStage, getOpponentAvatar } from '@/constants/game/campaign.constants'
+import { getBossRage } from '@/constants/game/rage.constants'
 import { localizeStage } from '@/i18n/campaign.i18n'
 import { useI18n } from '@/i18n/use-i18n'
 import { useAuthStore } from '@/store/auth/auth.store'
@@ -45,6 +46,7 @@ export function CampaignPage() {
     ? activeStageId
     : Math.min(cleared + 1, CAMPAIGN_STAGES.length))), language)
   const arena = getArena(selected.atmosphere, language)
+  const rage = getBossRage(selected.id, language)
   const canResume = isGameStarted && !isGameOver && activeStageId === selected.id
   const isAvailable = isUnlocked(selected.id)
 
@@ -117,6 +119,12 @@ export function CampaignPage() {
               </div>
               <blockquote>«{arena.quote}»</blockquote>
               <p>{selected.description}</p>
+              {rage && (
+                <p className="duel-atlas__rage">
+                  <Flame size={17} aria-hidden="true" />
+                  <span><strong>{t('rageAtlas')}: {rage.name}.</strong> {rage.effect}</span>
+                </p>
+              )}
               <button className="duel-atlas__launch" type="button" onClick={startStage} disabled={!isAvailable}>
                 {isAvailable ? <Swords size={18} aria-hidden="true" /> : <Lock size={16} aria-hidden="true" />}
                 {isAvailable ? t(canResume ? 'continueMatch' : 'startDuel') : t('locked')}

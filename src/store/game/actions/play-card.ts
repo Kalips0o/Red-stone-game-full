@@ -1,29 +1,35 @@
-import { type IGameStore } from "../game.types";
-import { useSoundStore } from "./hero-attack";
+import { MAX_BOARD_CARDS } from '@/constants/game/core.constants'
+import type { IGameStore } from '../game.types'
+import { boardOf } from './combat'
+import { useSoundStore } from './hero-attack'
 
-export const playCardAction = (
-    state: IGameStore, 
-    cardId: string
-) => {
-    const isPlayerTurn = state.currentTurn === 'player';
-    const currentPlayer = isPlayerTurn ? state.player : state.opponent;
-    const currentCardIndex = currentPlayer.deck.findIndex(
-        card => card.id === cardId
-    );
-    const currentCard = currentPlayer.deck[currentCardIndex];
+export const playCardAction = (state: IGameStore, cardId: string): IGameStore => {
+  const side = state.currentTurn
+  const hero = state[side]
+  const card = hero.deck.find((item) => item.id === cardId)
 
-    if (currentCard && currentPlayer.mana >= currentCard.mana) {
-        currentCard.isOnBoard = true;
-        currentCard.isPlayedThisTurn = true;
-        currentCard.isOnHand = false;
-        currentPlayer.mana -= currentCard.mana;
-        currentPlayer.deck.splice(currentCardIndex, 1);
-        currentPlayer.deck.push(currentCard);
-        useSoundStore.getState().playCardOnTable();
-    }
+  if (!card?.isOnHand || hero.mana < card.mana || boardOf(hero.deck).length >= MAX_BOARD_CARDS) {
+    return state
+  }
 
-    return {
-        player: isPlayerTurn ? currentPlayer : state.player,
-        opponent: isPlayerTurn ? state.opponent : currentPlayer
-    };
+  useSoundStore.getState().playCardOnTable()
+
+  return {
+    ...state,
+    [side]: {
+      ...hero,
+      mana: hero.mana - card.mana,
+      deck: [
+        ...hero.deck.filter((item) => item.id !== cardId),
+        {
+          ...card,
+          isOnBoard: true,
+          isOnHand: false,
+          isPlayedThisTurn: true,
+          isCanAttack: card.ability === 'charge',
+          hasWard: card.ability === 'ward',
+        },
+      ],
+    },
+  }
 }

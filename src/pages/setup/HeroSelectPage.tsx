@@ -16,7 +16,7 @@ import {
 import { localizeHero } from '@/i18n/heroes.i18n'
 import { useI18n } from '@/i18n/use-i18n'
 import { useHeroStore } from '@/store/hero/hero.store'
-import { useOnboarding } from './use-onboarding'
+import { getDestination, useOnboarding } from './use-onboarding'
 import '../auth/auth.scss'
 import './hero-select.scss'
 
@@ -109,7 +109,7 @@ function HeroSpotlight({ hero }: { hero: PlayerCharacter }) {
 export function HeroSelectPage() {
   const navigate = useNavigate()
   const { state } = useLocation()
-  const destination = state?.from === '/campaign' ? '/campaign' : '/lobby'
+  const destination = getDestination(state?.from)
   const { needsName, heroId } = useOnboarding()
   const setHeroId = useHeroStore((state) => state.setHeroId)
   const [selectedId, setSelectedId] = useState<HeroId | null>(heroId)
@@ -206,7 +206,7 @@ export function HeroSelectPage() {
               navigate(destination)
             }}
           >
-            {destination === '/campaign' ? t('campaign') : selected ? t('toLobbyAs', { name: selected.name }) : t('toLobby')}
+            {destination.startsWith('/play') ? t('toFirstDuel') : destination === '/campaign' ? t('campaign') : selected ? t('toLobbyAs', { name: selected.name }) : t('toLobby')}
           </Button>
           <Button variant="secondary" onClick={() => navigate('/')}>
             {t('back')}

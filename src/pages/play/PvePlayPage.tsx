@@ -147,7 +147,13 @@ export function PvePlayPage() {
             {reward && (
               <p>{t('xpReward', { xp: reward.xpGained })}{reward.leveledUp ? ` · ${t('levelUp')}` : ''}{unlockedNext ? ` · ${t('nextUnlocked')}` : ''}</p>
             )}
-            <Button onClick={() => retry(parsedStageId)}>
+            {won && !userId && (
+              <>
+                <p>{t('guestWinHint')}</p>
+                <Button onClick={() => navigate('/register')}>{t('register')}</Button>
+              </>
+            )}
+            <Button variant={won && !userId ? 'secondary' : undefined} onClick={() => retry(parsedStageId)}>
               {t('playAgain')}
             </Button>
             {unlockedNext && parsedStageId && parsedStageId < CAMPAIGN_STAGES.length && (

@@ -11,7 +11,7 @@ import cn from 'clsx';
 import { useEnemyTarget } from '../board-card/useEnemyTarget';
 import { useGameSession } from '@/store/game/use-game-session';
 import { useSelectAttacker } from '@/store/game/actions/select-attacker';
-import { EnumTypeCard } from '@/card.types';
+import { tauntsOf } from '@/store/game/actions/combat';
 import { DamageList } from '../DamageList';
 import { useState, useEffect } from 'react';
 import { useDisplayName } from '@/store/guest/use-display-name';
@@ -34,7 +34,7 @@ interface Props {
 export function PlayerInfo({ player, typePlayer, hint }: Props) {
   const { cardAttackerId } = useSelectAttacker();
   const { handleSelectTarget } = useEnemyTarget();
-  const { currentTurn, opponent, opponentName, stageId, isGameOver, player: sessionPlayer } = useGameSession();
+  const { currentTurn, opponent, opponentName, stageId, isGameOver, rage, player: sessionPlayer } = useGameSession();
   const playerName = useDisplayName();
   const heroId = useHeroStore((state) => state.heroId);
   const mode = useMatchModeStore((state) => state.mode);
@@ -43,9 +43,7 @@ export function PlayerInfo({ player, typePlayer, hint }: Props) {
   const [isShaking, setIsShaking] = useState(false);
   const [lastHealth, setLastHealth] = useState(player.health);
 
-  const opponentTaunt = opponent.deck.find(
-    (card) => card.type === EnumTypeCard.taunt && card.isOnBoard
-  );
+  const opponentTaunt = tauntsOf(opponent.deck).length > 0;
 
   const isPlayer = typePlayer === 'player';
   const isStunned = player.health <= 0;
@@ -119,6 +117,7 @@ export function PlayerInfo({ player, typePlayer, hint }: Props) {
         {
           'player-info--left': isPlayer,
           'player-info--right': !isPlayer,
+          'player-info--raging': !isPlayer && rage !== 'calm' && !isStunned,
           '!border-red-500 !cursor-pointer shadow-[0_0_15px_5px_rgba(255,0,0,0.7)]': !isPlayer && cardAttackerId && !opponentTaunt && !isStunned && currentTurn === 'player',
         }
       )}
@@ -167,7 +166,7 @@ export function PlayerInfo({ player, typePlayer, hint }: Props) {
         <Badge value={player.health} color="red" maxValue={player.maxHealth ?? MAX_HP} />
       </div>
     
-      <DamageList id={typePlayer} isRight={isPlayer} />
+      <DamageList id={typePlayer} />
     </button>
   );
 }

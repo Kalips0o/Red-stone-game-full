@@ -1,40 +1,42 @@
 import { create } from "zustand";
 
-
-interface IDamageStore {
-  damages: {
-    [key: string]: { id: string; amount: number }[]; 
-  };
-  addDamage: (cardId: string, damage: number) => void; 
+export interface DamageEntry {
+  id: string
+  amount: number
+  kind: 'damage' | 'block' | 'heal'
 }
 
+interface IDamageStore {
+  damages: Record<string, DamageEntry[]>;
+  /** Zero damage means a ward took the hit. */
+  addDamage: (targetId: string, damage: number) => void;
+  addHeal: (targetId: string, amount: number) => void;
+}
 
-export const useDamageStore = create<IDamageStore>((set) => ({
-  damages: {},
+const POP_LIFETIME_MS = 2000
+let counter = 0
 
+export const useDamageStore = create<IDamageStore>((set) => {
+  const push = (targetId: string, entry: Omit<DamageEntry, 'id'>) => {
+    counter += 1
+    const id = `${targetId}-${counter}`
 
-  addDamage: (cardId, damage) => {
-    const damageId = `${cardId}-${Date.now()}`;
+    set(({ damages }) => ({
+      damages: { ...damages, [targetId]: [...(damages[targetId] ?? []), { ...entry, id }] },
+    }))
 
-
-    set((state) => ({
-      damages: {
-        ...state.damages, 
-        [cardId]: [
-          ...(state.damages[cardId] || []), 
-          { id: damageId, amount: damage }, 
-        ],
-      },
-    }));
-
-  
     setTimeout(() => {
-      set((state) => ({
-        damages: {
-          ...state.damages, 
-          [cardId]: state.damages[cardId].filter((d) => d.id !== damageId), 
-        },
-      }));
-    }, 5000); 
-  },
-}));
+      set(({ damages }) => ({
+        damages: { ...damages, [targetId]: (damages[targetId] ?? []).filter((item) => item.id !== id) },
+      }))
+    }, POP_LIFETIME_MS)
+  }
+
+  return {
+    damages: {},
+    addDamage: (targetId, damage) => push(targetId, { amount: damage, kind: damage > 0 ? 'damage' : 'block' }),
+    addHeal: (targetId, amount) => {
+      if (amount > 0) push(targetId, { amount, kind: 'heal' })
+    },
+  }
+})

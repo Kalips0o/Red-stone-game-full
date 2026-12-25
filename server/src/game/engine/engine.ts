@@ -19,8 +19,18 @@ function shuffle<T>(items: T[]): T[] {
   return copy
 }
 
+/** The first turn has one mana and few cards cost one: make sure there is something to play. */
+function ensureOpeningPlay<T extends { mana: number }>(cards: T[]): T[] {
+  const index = cards.findIndex((card) => card.mana <= 1)
+  if (index < MAX_HAND_CARDS) return cards
+  const next = [...cards]
+  const last = MAX_HAND_CARDS - 1
+  ;[next[last], next[index]] = [next[index], next[last]]
+  return next
+}
+
 function createDeck(ownerId: string): EngineCard[] {
-  return shuffle(CARDS).map((card, index) => ({
+  return ensureOpeningPlay(shuffle(CARDS)).map((card, index) => ({
     ...card,
     id: `${ownerId}-${card.catalogId}-${index}`,
     isTaken: false,
@@ -28,6 +38,7 @@ function createDeck(ownerId: string): EngineCard[] {
     isOnBoard: false,
     isCanAttack: false,
     isPlayedThisTurn: false,
+    hasWard: false,
   }))
 }
 
@@ -66,6 +77,27 @@ function assertCurrentPlayer(state: EngineState, userId: string) {
 
 function boardCards(player: EnginePlayer) {
   return player.deck.filter((card) => card.isOnBoard)
+}
+
+function hasTaunt(player: EnginePlayer) {
+  return boardCards(player).some((card) => card.type === 'taunt')
+}
+
+/** A ward swallows the whole first hit, so venom behind it never reaches the creature. */
+function hitCard(target: EngineCard, source: EngineCard) {
+  if (source.attack <= 0) return 0
+  if (target.hasWard) {
+    target.hasWard = false
+    return 0
+  }
+  target.health -= source.attack
+  if (source.ability === 'venom') target.health = Math.min(0, target.health)
+  return source.attack
+}
+
+function healFromLifesteal(player: EnginePlayer, card: EngineCard, dealt: number) {
+  if (card.ability !== 'lifesteal') return
+  player.health = Math.min(player.maxHealth, player.health + dealt)
 }
 
 function handCards(player: EnginePlayer) {
@@ -112,11 +144,13 @@ function toPublicCard(card: EngineCard): PublicCard {
     health: card.health,
     attack: card.attack,
     type: card.type,
+    ability: card.ability,
     imageUrl: card.imageUrl,
     isOnHand: card.isOnHand,
     isOnBoard: card.isOnBoard,
     isCanAttack: card.isCanAttack,
     isPlayedThisTurn: card.isPlayedThisTurn,
+    hasWard: card.hasWard,
   }
 }
 
@@ -178,7 +212,8 @@ export function playCard(state: EngineState, userId: string, cardId: string) {
   card.isOnHand = false
   card.isOnBoard = true
   card.isPlayedThisTurn = true
-  card.isCanAttack = false
+  card.isCanAttack = card.ability === 'charge'
+  card.hasWard = card.ability === 'ward'
   player.mana -= card.mana
   return next
 }
@@ -196,6 +231,8 @@ export function returnCard(state: EngineState, userId: string, cardId: string) {
   card.isOnBoard = false
   card.isOnHand = true
   card.isPlayedThisTurn = false
+  card.isCanAttack = false
+  card.hasWard = false
   player.mana += card.mana
   return next
 }
@@ -220,14 +257,17 @@ export function attackCard(
     throw new Error('Invalid target')
   }
 
-  const taunt = boardCards(opponent).find((card) => card.type === 'taunt')
-  if (taunt && target.id !== taunt.id) {
+  if (target.type !== 'taunt' && hasTaunt(opponent)) {
     throw new Error('You must attack a taunt card first')
   }
 
-  attacker.health -= target.attack
-  target.health -= attacker.attack
+  const dealt = hitCard(target, attacker)
+  const received = hitCard(attacker, target)
+  healFromLifesteal(player, attacker, dealt)
+  healFromLifesteal(opponent, target, received)
   attacker.isCanAttack = false
+  // A creature that has already fought cannot be taken back for a mana refund.
+  attacker.isPlayedThisTurn = false
 
   player.deck = player.deck.filter((card) => card.health > 0)
   opponent.deck = opponent.deck.filter((card) => card.health > 0)
@@ -246,13 +286,14 @@ export function attackHero(state: EngineState, userId: string, attackerId: strin
     throw new Error('This card cannot attack')
   }
 
-  const taunt = boardCards(opponent).find((card) => card.type === 'taunt')
-  if (taunt) {
+  if (hasTaunt(opponent)) {
     throw new Error('You must attack a taunt card first')
   }
 
   opponent.health = Math.max(0, opponent.health - attacker.attack)
+  healFromLifesteal(player, attacker, attacker.attack)
   attacker.isCanAttack = false
+  attacker.isPlayedThisTurn = false
   finishIfNeeded(next)
   return next
 }

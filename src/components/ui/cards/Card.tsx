@@ -1,19 +1,18 @@
 import React from 'react';
 import type { ICard } from '@/card.types';
 import type { IGameCard } from '@/store/game/game.types';
+import { ABILITIES, getAbility } from '@/constants/game/abilities.constants';
 import { useI18n } from '@/i18n/use-i18n';
 import './Cards.scss';
 import { motion } from 'framer-motion';
-import cn from 'clsx';
 
-type CardStatsProps = Pick<ICard | IGameCard, 'imageUrl'> & {
+type CardStatsProps = Pick<ICard | IGameCard, 'imageUrl' | 'type' | 'ability'> & {
   mana?: number;
   attack?: number;
   health?: number;
   isInHand?: boolean;
   isHovered?: boolean;
   isOnBoard?: boolean;
-  isDying?: boolean;
 };
 
 const cardContainerVariants = {
@@ -49,22 +48,23 @@ export const Card: React.FC<CardStatsProps> = ({
   attack, 
   health, 
   imageUrl, 
+  type,
+  ability,
   isInHand = false, 
   isHovered = false,
-  isOnBoard = false,
-  isDying = false
+  isOnBoard = false
 }) => {
   const { t } = useI18n();
   const manaHint = mana !== undefined ? `${t('mana')}: ${mana}` : undefined;
   const attackHint = attack !== undefined ? `${t('attack')}: ${attack}` : undefined;
   const healthHint = health !== undefined ? `${t('health')}: ${health}` : undefined;
 
+  const abilityId = getAbility({ type, ability });
+  const mark = abilityId ? ABILITIES[abilityId] : null;
+
   return (
     <motion.div 
-      className={cn(
-        'relative w-full h-full overflow-hidden rounded-lg',
-        { 'dying-card': isDying }
-      )}
+      className='relative w-full h-full overflow-hidden rounded-lg'
       variants={cardContainerVariants}
       initial="initial"
       animate="animate"
@@ -108,6 +108,11 @@ export const Card: React.FC<CardStatsProps> = ({
             aria-label={healthHint}
           >
             {health}
+          </div>
+        )}
+        {mark && (
+          <div className='card-mark' style={{ color: mark.color }} role='img' aria-label={t(mark.name)}>
+            <mark.Icon strokeWidth={2.6} />
           </div>
         )}
       </motion.div>

@@ -24,7 +24,6 @@ export const SoundEffects: React.FC = () => {
   const [playPlayerScream2] = useSound('/assets/music/screamPlayer/womanScream2.mp3', { volume });
   const [playMaleHit] = useSound('/assets/music/screamPlayer/bol-ot-udara.mp3', { volume });
   const [playOpponentScream1] = useSound('/assets/music/screamOpponent/aaaay-bol.mp3', { volume });
-  const [playOpponentScream2] = useSound('/assets/music/screamOpponent/male-pains-screams_gybrmhnd.mp3', { volume });
   const [playOpponentScream3] = useSound('/assets/music/screamOpponent/scream1.mp3', { volume });
   const [playOpponentScream4] = useSound('/assets/music/screamOpponent/scream2.mp3', { volume });
   const [playCardDeal] = useSound('/assets/music/cardsPlay/mb_card_deal.mp3', { volume: soundEnabled ? 0.2 : 0 });
@@ -48,7 +47,7 @@ export const SoundEffects: React.FC = () => {
         },
         playOpponentScream: () =>
           playIfEnabled(() =>
-            pickRandom([playOpponentScream1, playOpponentScream2, playOpponentScream3, playOpponentScream4]),
+            pickRandom([playOpponentScream1, playOpponentScream3, playOpponentScream4]),
           ),
         playCardDeal: () => playIfEnabled(() => playCardDeal()),
         playCardOnTable: () => playIfEnabled(() => playCardOnTable()),
@@ -70,7 +69,6 @@ export const SoundEffects: React.FC = () => {
     playPlayerScream2,
     playMaleHit,
     playOpponentScream1,
-    playOpponentScream2,
     playOpponentScream3,
     playOpponentScream4,
     playCardDeal,

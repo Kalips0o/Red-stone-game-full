@@ -95,6 +95,8 @@
 }
 .duel-atlas__copy > p { font-size: .78rem; line-height: 1.4; margin: 0; color: #e6d0bf; }
 .duel-atlas__copy blockquote { margin: 0; color: var(--arena); font-size: .84rem; }
+.duel-atlas__copy > .duel-atlas__rage { display: flex; gap: 8px; color: #ffd9c4; }
+.duel-atlas__rage svg { flex: 0 0 auto; margin-top: 2px; color: #ff7a5c; }
 .duel-atlas__stats { flex: 0 0 auto; gap: 8px; }
 .duel-atlas__stats > span {
   display: inline-flex;

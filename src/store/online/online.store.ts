@@ -29,12 +29,15 @@ function toGameCard(card: OnlineCard, extras: Partial<IGameCard> = {}): IGameCar
     health: card.health,
     attack: card.attack,
     type: card.type === 'taunt' ? EnumTypeCard.taunt : undefined,
+    ability: card.ability,
     imageUrl: card.imageUrl,
     isTaken: true,
     isOnHand: card.isOnHand,
     isOnBoard: card.isOnBoard,
     isCanAttack: card.isCanAttack,
     isPlayedThisTurn: card.isPlayedThisTurn,
+    hasWard: card.hasWard ?? false,
+    isFrozen: false,
     ...extras,
   }
 }
@@ -52,6 +55,8 @@ function hiddenHand(count: number): IGameCard[] {
     isOnBoard: false,
     isCanAttack: false,
     isPlayedThisTurn: false,
+    hasWard: false,
+    isFrozen: false,
   }))
 }
 
@@ -71,6 +76,7 @@ function mapView(view: OnlineView | null) {
       aiDifficulty: 'normal' as const,
       heroPowerUsed: true,
       opponentPowerUsed: true,
+      rage: 'calm' as const,
     }
   }
 
@@ -103,6 +109,7 @@ function mapView(view: OnlineView | null) {
     aiDifficulty: 'normal' as const,
     heroPowerUsed: true,
     opponentPowerUsed: true,
+    rage: 'calm' as const,
   }
 }
 
@@ -125,6 +132,7 @@ export const useOnlineStore = create<OnlineStore>((set, get) => ({
   isPlayerTurnNotified: true,
   heroPowerUsed: true,
   opponentPowerUsed: true,
+  rage: 'calm',
 
   connect: () => {
     if (get().socket) {

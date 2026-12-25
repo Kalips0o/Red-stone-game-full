@@ -1,17 +1,31 @@
-import type { IGameCard, IGameStore, TPlayer } from "../game.types";
+import type { IGameStore, IHero, TPlayer } from "../game.types";
 import { drawCardsAction } from "./draw-cards";
 import { useNotificationStore } from "@/store/notiffication/notification.store";
 
-const getNewMana = (currentTurn: number, maxMana: number) => {
-  return Math.min(currentTurn, maxMana);
+const beginTurn = (hero: IHero, turn: number): IHero => {
+  const deck = hero.deck.map((card) => ({
+    ...card,
+    isCanAttack: card.isOnBoard && !card.isFrozen,
+    isPlayedThisTurn: false,
+  }));
+
+  return {
+    ...hero,
+    mana: Math.max(0, Math.min(turn, hero.maxMana) - (hero.manaDebt ?? 0)),
+    manaDebt: 0,
+    deck: drawCardsAction({ ...hero, deck }),
+  };
 };
 
-const updateCardOnTheEndTurn = (deck: IGameCard[]) =>
-  deck.map(card => ({
+const finishTurn = (hero: IHero): IHero => ({
+  ...hero,
+  deck: hero.deck.map((card) => ({
     ...card,
-    isCanAttack: card.isOnBoard,
-    isPlayedThisTurn: false
-  }));
+    isCanAttack: false,
+    isPlayedThisTurn: false,
+    isFrozen: false,
+  })),
+});
 
 export const endTurnAction = (state: IGameStore): Partial<IGameStore> => {
   if (state.isGameOver || state.player.health <= 0 || state.opponent.health <= 0) {
@@ -23,50 +37,17 @@ export const endTurnAction = (state: IGameStore): Partial<IGameStore> => {
 
   const newTurn: TPlayer = state.currentTurn === "player" ? "opponent" : "player";
   const isNewTurnPlayer = newTurn === "player";
-  const newTurnNumber = isNewTurnPlayer ? state.turn + 1 : state.turn;
+  const turn = isNewTurnPlayer ? state.turn + 1 : state.turn;
 
-  let newPlayerMana = state.player.mana;
-  let newOpponentMana = state.opponent.mana;
+  useNotificationStore.getState().show(isNewTurnPlayer ? 'player-turn' : 'opponent-turn');
 
-  if (isNewTurnPlayer) {
-    newPlayerMana = getNewMana(newTurnNumber, state.player.maxMana);
-  } else {
-    newOpponentMana = getNewMana(newTurnNumber, state.opponent.maxMana);
-  }
-
-  const updatedState = {
+  return {
     ...state,
     currentTurn: newTurn,
-    player: {
-      ...state.player,
-      mana: newPlayerMana,
-      deck: updateCardOnTheEndTurn(state.player.deck)
-    },
-    opponent: {
-      ...state.opponent,
-      mana: newOpponentMana,
-      deck: updateCardOnTheEndTurn(state.opponent.deck)
-    },
-    turn: newTurnNumber,
+    player: isNewTurnPlayer ? beginTurn(state.player, turn) : finishTurn(state.player),
+    opponent: isNewTurnPlayer ? finishTurn(state.opponent) : beginTurn(state.opponent, turn),
+    turn,
     heroPowerUsed: isNewTurnPlayer ? false : state.heroPowerUsed,
     opponentPowerUsed: isNewTurnPlayer ? state.opponentPowerUsed : false,
   };
-
-  if (!isNewTurnPlayer) {
-    updatedState.opponent = {
-      ...updatedState.opponent,
-      deck: drawCardsAction(updatedState.opponent)
-    };
-  } else {
-    updatedState.player = {
-      ...updatedState.player,
-      deck: drawCardsAction(updatedState.player)
-    };
-  }
-
-  if (!updatedState.isGameOver) {
-    useNotificationStore.getState().show(isNewTurnPlayer ? 'player-turn' : 'opponent-turn');
-  }
-
-  return updatedState;
 };

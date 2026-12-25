@@ -6,6 +6,7 @@ import { useGameSession } from '@/store/game/use-game-session'
 import { useSettingsStore } from '@/store/settings/settings.store'
 import { getCampaignStage } from '@/constants/game/campaign.constants'
 import { localizeStage } from '@/i18n/campaign.i18n'
+import { useOpponentLineStore } from '@/store/game/actions/opponent-line.store'
 import '@/components/ui/notification/EducationalNotice/EducationalNotice.scss'
 
 export function OpponentTaunt() {
@@ -15,6 +16,7 @@ export function OpponentTaunt() {
   const language = useSettingsStore((state) => state.language)
   const localizedOpponent = localizeStage(getCampaignStage(stageId), language).opponentName
   const [text, setText] = useState<string | null>(null)
+  const power = useOpponentLineStore((state) => state.power)
 
   const contextRef = useRef<TauntContext>({
     playerName,
@@ -66,6 +68,16 @@ export function OpponentTaunt() {
       window.clearTimeout(nextTimer)
     }
   }, [isGameOver, isGameStarted, language, mode])
+
+  if (power && mode === 'pve' && !isGameOver) {
+    return (
+      <div className="opponent-taunt dialog-cloud dialog-cloud--opponent">
+        <strong>{language === 'en' ? power.nameEn : power.name}</strong>
+        <br />
+        {language === 'en' ? power.hintEn : power.hint}
+      </div>
+    )
+  }
 
   if (!text) {
     return null

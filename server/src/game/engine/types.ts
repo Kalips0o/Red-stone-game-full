@@ -1,4 +1,4 @@
-import type { CardType } from '../cards'
+import type { CardAbility, CardType } from '../cards'
 
 export const MAX_MANA = 6
 export const MAX_HP = 25
@@ -13,12 +13,14 @@ export interface EngineCard {
   health: number
   attack: number
   type?: CardType
+  ability?: CardAbility
   imageUrl: string
   isTaken: boolean
   isOnHand: boolean
   isOnBoard: boolean
   isCanAttack: boolean
   isPlayedThisTurn: boolean
+  hasWard: boolean
 }
 
 export interface EnginePlayer {
@@ -48,11 +50,13 @@ export interface PublicCard {
   health: number
   attack: number
   type?: CardType
+  ability?: CardAbility
   imageUrl: string
   isOnHand: boolean
   isOnBoard: boolean
   isCanAttack: boolean
   isPlayedThisTurn: boolean
+  hasWard: boolean
 }
 
 export interface PlayerView {

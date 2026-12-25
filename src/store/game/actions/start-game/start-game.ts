@@ -7,6 +7,8 @@ import { initialGameData } from "../initial-data";
 import shuffle from 'lodash/shuffle';
 import { useSelectAttacker } from "../select-attacker";
 import { useAttackedCardStore } from '../attacked-card';
+import { ensureOpeningPlay } from '../combat';
+import { useOpponentLineStore } from '../opponent-line.store';
 import { getSelectedHero } from "@/store/hero/hero.store";
 
 const getFirstCards = (deck: IGameCard[]): IGameCard[] =>
@@ -19,6 +21,7 @@ const getFirstCards = (deck: IGameCard[]): IGameCard[] =>
 export const startGameAction = (stageId?: number): Partial<IGameStore> => {
   useSelectAttacker.getState().setCardAttackerId(null);
   useAttackedCardStore.getState().setAttackedCardId(null);
+  useOpponentLineStore.getState().clear();
 
   const stage = getCampaignStage(stageId);
   const opponentCards =
@@ -26,8 +29,8 @@ export const startGameAction = (stageId?: number): Partial<IGameStore> => {
       ? CARDS
       : CARDS.filter((card) => card.mana <= stage.opponentMaxCardMana!);
 
-  const playerInitialDeck = shuffle(createDeck('player'));
-  const opponentInitialDeck = shuffle(createDeck('opponent', opponentCards));
+  const playerInitialDeck = ensureOpeningPlay(shuffle(createDeck('player')));
+  const opponentInitialDeck = ensureOpeningPlay(shuffle(createDeck('opponent', opponentCards)));
   const hero = getSelectedHero();
   const playerHealth = Math.max(1, stage.playerHealth + hero.healthBonus);
   const playerMaxMana = Math.max(1, stage.playerMaxMana + hero.manaBonus);

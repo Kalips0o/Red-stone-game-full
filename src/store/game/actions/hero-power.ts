@@ -3,7 +3,8 @@ import { getSelectedHero } from '@/store/hero/hero.store'
 import type { IGameCard, IGameStore } from '../game.types'
 import { useDamageStore } from './damage.store'
 import { useSoundStore } from './hero-attack'
-import { useRemoveCardStore } from './attack-card'
+import { boardOf, hitCard, replaceCard } from './combat'
+import { useOpponentLineStore } from './opponent-line.store'
 
 function heal(current: number, max: number, amount: number) {
   return Math.min(max, current + amount)
@@ -14,21 +15,12 @@ function hurtHero(health: number, amount: number) {
 }
 
 function damageBoard(deck: IGameCard[], amount: number, onlyId?: string) {
-  const next: IGameCard[] = []
-  for (const card of deck) {
-    if (!card.isOnBoard || (onlyId && card.id !== onlyId)) {
-      next.push(card)
-      continue
-    }
-    const health = card.health - amount
-    useDamageStore.getState().addDamage(card.id, amount)
-    if (health <= 0) {
-      useRemoveCardStore.getState().addCardToRemove(card.id)
-      continue
-    }
-    next.push({ ...card, health })
-  }
-  return next
+  return boardOf(deck).reduce((next, card) => {
+    if (onlyId && card.id !== onlyId) return next
+    const { card: hurt, dealt } = hitCard(card, amount)
+    useDamageStore.getState().addDamage(card.id, dealt)
+    return replaceCard(next, hurt)
+  }, deck)
 }
 
 function markGameOver(state: IGameStore): IGameStore {
@@ -97,6 +89,7 @@ export function applyOpponentPower(state: IGameStore): IGameStore {
   const power = getOpponentPower(state.stageId)
   const player = { ...state.player, deck: [...state.player.deck] }
   const opponent = { ...state.opponent, mana: state.opponent.mana - POWER_COST }
+  useOpponentLineStore.getState().say(power)
 
   if (power.id === 'training') {
     opponent.health = heal(opponent.health, opponent.maxHealth, 2)
@@ -115,7 +108,7 @@ export function applyOpponentPower(state: IGameStore): IGameStore {
       useSoundStore.getState().playPlayerScream()
     }
   } else if (power.id === 'junior') {
-    player.mana = Math.max(0, player.mana - 1)
+    player.manaDebt = (player.manaDebt ?? 0) + 1
   } else if (power.id === 'middle' || power.id === 'senior' || power.id === 'support') {
     player.health = hurtHero(player.health, 2)
     useDamageStore.getState().addDamage('player', 2)

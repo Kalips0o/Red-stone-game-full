@@ -2,19 +2,27 @@ import { EnumTypeCard } from "@/card.types";
 import type { AiDifficulty } from "@/constants/game/campaign.constants";
 import type { IGameCard, IGameStore } from "../../game.types";
 import { attackCardAction } from "../attack-card";
+import { applyBossRage, shouldRage } from "../boss-rage";
+import { boardOf, tauntsOf } from "../combat";
 import { attackHeroAction } from "../hero-attack";
 import random from "lodash/random";
 import { playCardAction } from "../play-card";
 import { useSelectAttacker } from "../select-attacker";
 import { useAttackedCardStore } from '../attacked-card';
-import { useSoundStore } from "../hero-attack";
 import { useGameStore } from "../../game.store";
 import { applyOpponentPower } from "../hero-power";
 import { waitUnpaused } from "@/utils/pausable-time";
 
-const delay = (ms: number) => waitUnpaused(ms);
-
-const boardCards = (deck: IGameCard[]) => deck.filter(card => card.isOnBoard);
+const PACE = {
+    rageBanner: 3000,
+    rageEffect: 1100,
+    playCard: 650,
+    beforePower: 500,
+    afterPower: 900,
+    aim: 850,
+    strike: 1350,
+    betweenAttacks: 350,
+} as const;
 
 const choosePlayableCards = (state: IGameStore, difficulty: AiDifficulty) => {
     const playableCards = state.opponent.deck.filter(
@@ -39,19 +47,22 @@ const choosePlayableCards = (state: IGameStore, difficulty: AiDifficulty) => {
     return [...playableCards].sort((a, b) => b.mana - a.mana);
 };
 
+const canKill = (attacker: IGameCard, target: IGameCard) =>
+    !target.hasWard && (attacker.ability === 'venom' || attacker.attack >= target.health);
+
 const chooseAttackTarget = (
     state: IGameStore,
     attacker: IGameCard,
     difficulty: AiDifficulty,
 ) => {
-    const playerBoard = boardCards(state.player.deck);
-    const taunts = playerBoard.filter(card => card.type === EnumTypeCard.taunt);
-    const remainingFaceDamage = boardCards(state.opponent.deck)
+    const playerBoard = boardOf(state.player.deck);
+    const taunts = tauntsOf(state.player.deck);
+    const remainingFaceDamage = boardOf(state.opponent.deck)
         .filter(card => card.isCanAttack)
         .reduce((sum, card) => sum + card.attack, 0);
 
     if (taunts.length > 0) {
-        const killableTaunt = taunts.find(card => attacker.attack >= card.health);
+        const killableTaunt = taunts.find(card => canKill(attacker, card));
         return { type: 'card' as const, target: killableTaunt ?? taunts[0] };
     }
 
@@ -78,7 +89,7 @@ const chooseAttackTarget = (
     }
 
     const killable = playerBoard
-        .filter(card => attacker.attack >= card.health)
+        .filter(card => canKill(attacker, card))
         .sort((a, b) => b.attack - a.attack || a.health - b.health);
 
     if (killable[0]) {
@@ -99,94 +110,66 @@ export const randomOpponentPlay = async (state: IGameStore, isCurrent: () => boo
     let currentState: IGameStore = { ...state };
     const difficulty = currentState.aiDifficulty;
 
-    let mana = currentState.opponent.mana;
-    const playableCards = choosePlayableCards(currentState, difficulty);
+    /** Shows the new state and waits; false means the match was abandoned meanwhile. */
+    const commit = async (next: IGameStore, ms: number) => {
+        currentState = next;
+        useGameStore.setState(currentState);
+        await waitUnpaused(ms);
+        return isCurrent();
+    };
 
-    for (const card of playableCards) {
-        if (mana >= card.mana) {
-            const playResult = playCardAction(currentState, card.id);
-
-            if (playResult.opponent) {
-                currentState = {
-                    ...currentState,
-                    player: playResult.player || currentState.player,
-                    opponent: playResult.opponent
-                };
-                mana = currentState.opponent.mana;
-                useSoundStore.getState().playCardOnTable();
-                useGameStore.setState(currentState);
-                await delay(750);
-                if (!isCurrent()) return;
-            }
-        }
+    if (shouldRage(currentState)) {
+        if (!await commit({ ...currentState, rage: 'roaring' }, PACE.rageBanner)) return;
+        if (!await commit(applyBossRage(currentState), PACE.rageEffect)) return;
     }
 
-    await delay(1100);
+    for (const card of choosePlayableCards(currentState, difficulty)) {
+        const next = playCardAction(currentState, card.id);
+        if (next !== currentState && !await commit(next, PACE.playCard)) return;
+    }
+
+    await waitUnpaused(PACE.beforePower);
     if (!isCurrent()) return;
 
-    if (currentState.opponent.mana >= 2 && !currentState.opponentPowerUsed && currentState.player.health > 0) {
-        currentState = applyOpponentPower(currentState);
-        useGameStore.setState(currentState);
-        await delay(900);
-        if (!isCurrent()) return;
-        if (currentState.player.health <= 0) {
-            currentState.isGameOver = true;
-            return currentState;
-        }
+    const afterPower = applyOpponentPower(currentState);
+    if (afterPower !== currentState) {
+        if (!await commit(afterPower, PACE.afterPower)) return;
+        if (currentState.isGameOver) return currentState;
     }
 
-    const attackingCards = currentState.opponent.deck.filter(
-        card => card.isOnBoard && !card.isPlayedThisTurn && card.isCanAttack
-    );
+    const attackerIds = boardOf(currentState.opponent.deck)
+        .filter(card => card.isCanAttack)
+        .map(card => card.id);
 
-    for (const card of attackingCards) {
-        useSelectAttacker.getState().setCardAttackerId(card.id);
-        await delay(1500);
+    for (const attackerId of attackerIds) {
+        const attacker = currentState.opponent.deck.find(card => card.id === attackerId);
+        if (!attacker) continue;
+
+        useSelectAttacker.getState().setCardAttackerId(attackerId);
+        await waitUnpaused(PACE.aim);
         if (!isCurrent()) return;
 
-        const decision = chooseAttackTarget(currentState, card, difficulty);
-        let attackResult;
+        const decision = chooseAttackTarget(currentState, attacker, difficulty);
         if (decision.type === 'card') {
-            attackResult = attackCardAction(currentState, card.id, decision.target.id);
             useAttackedCardStore.getState().setAttackedCardId(decision.target.id);
-        } else {
-            attackResult = attackHeroAction(currentState, card.id);
         }
+        const next = decision.type === 'card'
+            ? attackCardAction(currentState, attackerId, decision.target.id)
+            : attackHeroAction(currentState, attackerId);
 
-        if (attackResult) {
-            currentState = {
-                ...currentState,
-                player: attackResult.player || currentState.player,
-                opponent: attackResult.opponent || currentState.opponent
-            };
-            useGameStore.setState(currentState);
-
-            if (currentState.player.health <= 0) {
-                currentState.isGameOver = true;
-                break;
-            }
-        }
-
-        await delay(3000);
-        if (!isCurrent()) return;
+        const isAlive = await commit(next, next.isGameOver ? 0 : PACE.strike);
+        if (!isAlive) return;
 
         useSelectAttacker.getState().setCardAttackerId(null);
         useAttackedCardStore.getState().setAttackedCardId(null);
+        if (currentState.isGameOver) break;
 
-        await delay(1000);
+        await waitUnpaused(PACE.betweenAttacks);
         if (!isCurrent()) return;
     }
 
     return {
         ...currentState,
-        opponent: {
-            ...currentState.opponent,
-            mana: 0
-        },
-        currentTurn: currentState.currentTurn,
-        isGameOver: currentState.isGameOver,
-        isGameStarted: currentState.isGameStarted,
-        turn: currentState.turn,
-        isPlayerTurnNotified: currentState.isPlayerTurnNotified
+        opponent: { ...currentState.opponent, mana: 0 },
     };
 };

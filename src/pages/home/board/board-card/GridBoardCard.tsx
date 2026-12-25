@@ -1,3 +1,4 @@
+import { AnimatePresence } from "framer-motion"
 import type { IGameCard } from "@/store/game/game.types"
 import { BoardCard } from "./BoardCard"
 
@@ -9,11 +10,13 @@ export function GridBoardCards({ deck, isPlayerSide }: Props) {
 
   return (
     <div className="px-20 flex items-center justify-center gap-2 pointer-events-none">
-      {deck
-        .filter(card => card.isOnBoard)
-        .map(card => (
-          <BoardCard key={card.id} card={card} isPlayerSide={isPlayerSide} />
-        ))}
+      <AnimatePresence>
+        {deck
+          .filter(card => card.isOnBoard)
+          .map(card => (
+            <BoardCard key={card.id} card={card} isPlayerSide={isPlayerSide} />
+          ))}
+      </AnimatePresence>
     </div>
   );
 }

@@ -7,6 +7,10 @@ import { PlayerMana } from "./player-info/PlayerMana";
 import { EndTurnButton } from "./EndTurnButton";
 import { OpeningHandButton } from "./OpeningHandButton";
 import { SectionSide } from "./SectionSide";
+import { RageBanner } from "./RageBanner";
+import { MAX_BOARD_CARDS } from "@/constants/game/core.constants";
+import { boardOf, tauntsOf } from "@/store/game/actions/combat";
+import { useSelectAttacker } from "@/store/game/actions/select-attacker";
 import { DragonAnimation } from "@/components/DragonAnimation";
 import { BoardAtmosphere } from "@/components/board/BoardAtmosphere";
 import { Loader } from "@/components/ui/loader/Loader";
@@ -35,9 +39,18 @@ export function GameBoard() {
   const opponentHealthRef = useRef(opponent.health);
   const canPlayCard = player.deck.some((card) => card.isOnHand && card.mana <= player.mana);
   const isPaused = usePauseStore((state) => state.isPaused);
-  const playerHint = showNoCardsMessage && !isGameOver && currentTurn === "player" && !isPaused
-    ? t(hasPlayedCard ? "endYourTurn" : canPlayCard ? "playOrEnd" : "noPlayable")
-    : null;
+  const cardAttackerId = useSelectAttacker((state) => state.cardAttackerId);
+  const isPlayerActing = !isGameOver && currentTurn === "player" && !isPaused;
+  const isBoardFull = boardOf(player.deck).length >= MAX_BOARD_CARDS;
+
+  const getPlayerHint = () => {
+    if (!isPlayerActing) return null;
+    if (cardAttackerId && tauntsOf(opponent.deck).length > 0) return t("tauntBlocks");
+    if (isBoardFull && canPlayCard) return t("boardFull");
+    if (!showNoCardsMessage) return null;
+    return t(hasPlayedCard ? "endYourTurn" : canPlayCard ? "playOrEnd" : "noPlayable");
+  };
+  const playerHint = getPlayerHint();
 
   useEffect(() => {
     const image = new Image();
@@ -94,6 +107,7 @@ export function GameBoard() {
       {isOnline && <DragonAnimation />}
       <ExitToMenuButton />
       {!isOnline && <OpeningHandButton />}
+      {!isOnline && <RageBanner />}
       <div className="board-arena">
         <arena.Icon size={18} aria-hidden="true" />
         <div>
@@ -149,7 +163,7 @@ export function GameBoard() {
                   arrayLength={array.length}
                   index={index}
                   onClick={() => handlePlayCard(card.id)}
-                  isDisabled={player.mana < card.mana}
+                  isDisabled={player.mana < card.mana || isBoardFull}
                   isOpponent={false}
                 />
               ))}

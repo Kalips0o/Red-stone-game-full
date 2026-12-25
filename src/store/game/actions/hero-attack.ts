@@ -1,9 +1,7 @@
-import type { IGameStore } from '../game.types'
-import { getCardById } from './attack-card'
-import { useDamageStore } from './damage.store'
-import { EnumTypeCard } from '@/card.types'
 import { create } from 'zustand'
-import { useGameStore } from '../game.store'
+import type { IGameStore } from '../game.types'
+import { healHero, replaceCard, tauntsOf } from './combat'
+import { useDamageStore } from './damage.store'
 
 interface ISoundStore {
   playPlayerScream: () => void;
@@ -25,40 +23,39 @@ export const useSoundStore = create<ISoundStore>(() => ({
   playLose: () => {},
 }));
 
-export const attackHeroAction = (state: IGameStore, attackerId: string
-): Partial<IGameStore> => {
+export const attackHeroAction = (state: IGameStore, attackerId: string): IGameStore => {
+  const attackerSide = state.currentTurn
+  const targetSide = attackerSide === 'player' ? 'opponent' : 'player'
+  const attacker = state[attackerSide].deck.find((card) => card.id === attackerId)
+  const target = state[targetSide]
 
-    const isAttackerPlayer = state.currentTurn === 'player';
-	const opponent = isAttackerPlayer ? state.opponent : state.player;
-	const attacker = getCardById(attackerId, isAttackerPlayer ? state.player.deck : state.opponent.deck);
-	const opponentTaunt = opponent.deck.find(
-		card => card.type === EnumTypeCard.taunt && card.isOnBoard
-	);
+  if (!attacker?.isCanAttack || tauntsOf(target.deck).length > 0 || target.health <= 0) {
+    return state
+  }
 
-	if (attacker && attacker.isCanAttack && !opponentTaunt && opponent.health > 0) {
-		opponent.health = Math.max(0, opponent.health - attacker.attack);
-		attacker.isCanAttack = false;
+  const { addDamage, addHeal } = useDamageStore.getState()
+  addDamage(targetSide, attacker.attack)
+  if (targetSide === 'opponent') {
+    useSoundStore.getState().playOpponentScream()
+  } else {
+    useSoundStore.getState().playPlayerScream()
+  }
 
-		useDamageStore
-			.getState()
-			.addDamage(isAttackerPlayer ? 'opponent' : 'player', attacker.attack);
+  let attackerHero = {
+    ...state[attackerSide],
+    deck: replaceCard(state[attackerSide].deck, { ...attacker, isCanAttack: false, isPlayedThisTurn: false }),
+  }
+  if (attacker.ability === 'lifesteal') {
+    const { hero, healed } = healHero(attackerHero, attacker.attack)
+    attackerHero = hero
+    addHeal(attackerSide, healed)
+  }
 
-		if (isAttackerPlayer) {
-			useSoundStore.getState().playOpponentScream();
-		} else {
-			useSoundStore.getState().playPlayerScream();
-		}
-
-		if (opponent.health <= 0) {
-			useGameStore.setState(state => ({
-				...state,
-				isGameOver: true,
-			}));
-		}
-	}
-
-	return {
-		player: state.player,
-		opponent: state.opponent,
-	};
-};
+  const health = Math.max(0, target.health - attacker.attack)
+  return {
+    ...state,
+    [attackerSide]: attackerHero,
+    [targetSide]: { ...target, health },
+    isGameOver: state.isGameOver || health <= 0,
+  }
+}

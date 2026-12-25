@@ -80,8 +80,8 @@ export const OPPONENT_POWERS: Record<number, BattlePower> = {
     id: 'junior',
     name: 'Карманная кража',
     nameEn: 'Pocket Theft',
-    hint: 'Крадёт 1 ману, если она ещё есть.',
-    hintEn: 'Steals 1 mana if any remains.',
+    hint: 'Крадёт 1 ману с твоего следующего хода.',
+    hintEn: 'Steals 1 mana from your next turn.',
   },
   4: {
     id: 'middle',

@@ -2,6 +2,11 @@ import { useAuthStore } from '@/store/auth/auth.store'
 import { useGuestStore } from '@/store/guest/guest.store'
 import { useHeroStore } from '@/store/hero/hero.store'
 
+/** Where to go once the name and the hero are chosen. */
+export function getDestination(from: unknown) {
+  return typeof from === 'string' && /^\/(campaign|play(\/\d+)?)$/.test(from) ? from : '/lobby'
+}
+
 export function useOnboarding() {
   const user = useAuthStore((state) => state.user)
   const guestName = useGuestStore((state) => state.guestName)

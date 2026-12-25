@@ -1,15 +1,15 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import type { IGameCard } from "@/store/game/game.types";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, useIsPresent } from "framer-motion";
 import cn from 'clsx';
+import { Snowflake } from "lucide-react";
 import { useGameSession } from "@/store/game/use-game-session";
-import { useEnemyTarget } from "./useEnemyTarget";
 import { useSelectAttacker } from "@/store/game/actions/select-attacker";
+import { canBeAttacked } from "@/store/game/actions/combat";
 import { DamageList } from "../DamageList";
 import { Card } from "@/components/ui/cards/Card";
-import { useRemoveCardStore } from "@/store/game/actions/attack-card";
+import { AbilityNote } from "@/components/ui/cards/AbilityNote";
 import { useNotificationStore } from "@/store/notiffication/notification.store";
-import { useSoundStore } from "@/store/game/actions/hero-attack";
 import { useAttackedCardStore } from '@/store/game/actions/attacked-card';
 
 interface Props {
@@ -17,64 +17,46 @@ interface Props {
   isPlayerSide: boolean; 
 }
 
-
 export function BoardCard({ card, isPlayerSide }: Props) {
-  const { handleSelectTarget } = useEnemyTarget();
   const { returnCard, currentTurn, isPlayerTurnNotified, attackCard, opponent } = useGameSession();
   const { setCardAttackerId, cardAttackerId } = useSelectAttacker();
   const [isHovered, setIsHovered] = useState(false);
-  const [isDestroying, setIsDestroying] = useState(false);
-  const cardsToRemove = useRemoveCardStore((state) => state.cardsToRemove);
   const { message } = useNotificationStore();
-  const { playCardAttack } = useSoundStore();
-  const attackedCardId = useAttackedCardStore((state) => state.attackedCardId);
-  const isAttacked = attackedCardId === card.id;
+  const isAttacked = useAttackedCardStore((state) => state.attackedCardId === card.id);
   const [isShaking, setIsShaking] = useState(false);
-  const [lastHealth, setLastHealth] = useState(card.health);
+  const lastHealth = useRef(card.health);
+  // A dead card has already left the deck and stays only for its last animation.
+  const isPresent = useIsPresent();
 
   useEffect(() => {
-    if (cardsToRemove.includes(card.id)) {
-      setIsDestroying(true);
-    }
-  }, [cardsToRemove, card.id]);
+    const isHurt = card.health < lastHealth.current;
+    lastHealth.current = card.health;
+    if (!isHurt) return undefined;
+    setIsShaking(true);
+    const timer = window.setTimeout(() => setIsShaking(false), 700);
+    return () => window.clearTimeout(timer);
+  }, [card.health]);
 
-  useEffect(() => {
-  
-    if (card.health !== lastHealth) {
-      setLastHealth(card.health);
-      if (card.health <= 0) {
-        setIsShaking(true);
-        setTimeout(() => {
-          setIsShaking(false);
-          setIsDestroying(true);
-        }, 2500); 
-      } else {
-      
-        setIsShaking(true);
-        setTimeout(() => {
-          setIsShaking(false);
-        }, 1000);
-      }
-    }
-  }, [card.health, lastHealth]);
+  const isPlayerTurn = currentTurn === "player";
+  const isOpponentDefeated = opponent.health <= 0;
+  const isAttacking = cardAttackerId === card.id;
+  const isReady = isPlayerSide && isPlayerTurn && card.isCanAttack && !isOpponentDefeated;
+  const isTarget = !isPlayerSide && isPlayerTurn && !isOpponentDefeated
+    && cardAttackerId !== null && canBeAttacked(card, opponent.deck);
 
-  const handleClick = (cardId: string) => {
+  const handleClick = () => {
+    if (!isPresent || !isPlayerTurn || isOpponentDefeated) return;
     if (isPlayerSide) {
       if (card.isCanAttack) {
-        setCardAttackerId(cardId);
+        setCardAttackerId(isAttacking ? null : card.id);
       } else if (card.isPlayedThisTurn) {
-        returnCard(cardId);
+        returnCard(card.id);
       }
-    } else if (cardAttackerId) {
-      attackCard(cardAttackerId, cardId);
-      playCardAttack();
+    } else if (isTarget && cardAttackerId) {
+      attackCard(cardAttackerId, card.id);
       setCardAttackerId(null);
-    } else {
-      handleSelectTarget(cardId, true);
     }
   };
-
-  const isSelectPlayerAttacker = isPlayerSide && cardAttackerId === card.id;
 
   const cardVariants = {
     initial: { 
@@ -96,6 +78,11 @@ export function BoardCard({ card, isPlayerSide }: Props) {
         duration: 0.5
       }
     },
+    lunge: {
+      scale: 1.12,
+      y: isPlayerSide ? -26 : 26,
+      transition: { type: 'spring', stiffness: 320, damping: 16 }
+    },
     hover: {
       scale: 1.5,
       zIndex: 20,
@@ -107,54 +94,52 @@ export function BoardCard({ card, isPlayerSide }: Props) {
         duration: 0.5,
         ease: "easeInOut"
       }
+    },
+    exit: {
+      x: [0, -7, 7, -7, 7, 0, 0],
+      scale: [1, 1.06, 1.06, 1.06, 1.06, 1, 0.55],
+      rotate: [0, 0, 0, 0, 0, 0, isPlayerSide ? -14 : 14],
+      opacity: [1, 1, 1, 1, 1, 1, 0],
+      filter: ['brightness(1.7)', 'brightness(1)', 'brightness(1)', 'brightness(1)', 'grayscale(0.6)', 'grayscale(1)', 'grayscale(1) brightness(0.4)'],
+      transition: { duration: 0.95, ease: 'easeInOut' }
     }
   };
 
-  const canEnlarge = currentTurn === "player" && isPlayerTurnNotified && !message;
-
-  const isOpponentDefeated = opponent.health <= 0;
+  const canEnlarge = isPresent && isPlayerTurn && isPlayerTurnNotified && !message && !isOpponentDefeated;
 
   return (
-    <AnimatePresence>
-      {!isDestroying && (
-        <motion.div
-          className={cn("h-[11.3rem] w-32 rounded-lg border-2 border-transparent border-solid transition-colors relative no-drag pointer-events-auto", 
-            {
-              'shake-animation': isShaking,
-              'hit-flash': isShaking,
-              'border-red-600 shadow-[0_0_20px_rgba(220,38,38,0.8)]': card.health <= 0,
-              'cursor-pointer border-green-500 shadow-[0_0_20px_rgba(34,197,94,0.7)] bg-green-400/80': card.isCanAttack && !isSelectPlayerAttacker && isPlayerSide && currentTurn === "player" && !isOpponentDefeated,
-              'border-yellow-400 shadow-[0_0_15px_rgba(250,204,21,0.5)] bg-yellow-400/80': isSelectPlayerAttacker && currentTurn === "player" && !isOpponentDefeated,
-              'border-red-400 shadow-[0_0_15px_rgba(248,113,113,0.5)] bg-red-400/80': (
-                (!isPlayerSide && cardAttackerId && currentTurn === "player") || 
-                (!isPlayerSide && card.id === cardAttackerId && currentTurn === "opponent") 
-              ) && !isOpponentDefeated,
-              'cursor-not-allowed': currentTurn !== 'player' || isOpponentDefeated
-            }
-          )}
-          variants={cardVariants}
-          initial="initial"
-          animate={[
-            "animate", 
-            isAttacked ? "attacked" : ""
-          ]}
-          whileHover={canEnlarge && !isOpponentDefeated ? "hover" : "animate"}
-          onClick={() => (currentTurn !== 'player' || isOpponentDefeated ? null : handleClick(card.id))}
-          onMouseEnter={() => setIsHovered(true)}
-          onMouseLeave={() => setIsHovered(false)}
-        > 
-          <Card 
-            mana={card.mana} 
-            attack={card.attack} 
-            health={card.health} 
-            imageUrl={card.imageUrl} 
-            isHovered={isHovered && canEnlarge}
-            isDying={card.health <= 0}
-          />
-         <DamageList id={card.id} isRight /> 
-        </motion.div>
+    <motion.div
+      className={cn("h-[11.3rem] w-32 rounded-lg border-2 border-transparent border-solid transition-colors relative no-drag pointer-events-auto board-card",
+        {
+          'shake-animation hit-flash': isShaking,
+          'cursor-pointer border-green-500 shadow-[0_0_20px_rgba(34,197,94,0.7)] bg-green-400/80': isReady && !isAttacking,
+          'border-yellow-400 shadow-[0_0_15px_rgba(250,204,21,0.5)] bg-yellow-400/80': isReady && isAttacking,
+          'cursor-pointer border-red-400 shadow-[0_0_15px_rgba(248,113,113,0.5)] bg-red-400/80': isTarget || (!isPlayerSide && isAttacking),
+          'cursor-not-allowed': !isPlayerTurn || isOpponentDefeated,
+        }
       )}
-      
-    </AnimatePresence>
+      variants={cardVariants}
+      initial="initial"
+      animate={isAttacking ? ["animate", "lunge"] : isAttacked ? ["animate", "attacked"] : "animate"}
+      exit="exit"
+      whileHover={canEnlarge ? "hover" : undefined}
+      onClick={handleClick}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
+      <Card
+        mana={card.mana}
+        attack={card.attack}
+        health={card.health}
+        imageUrl={card.imageUrl}
+        type={card.type}
+        ability={card.ability}
+        isHovered={isHovered && canEnlarge}
+      />
+      {card.hasWard && <span className="card-ward" aria-hidden="true" />}
+      {card.isFrozen && <span className="card-frost" aria-hidden="true"><Snowflake /></span>}
+      {isHovered && canEnlarge && <AbilityNote card={card} isBelow={!isPlayerSide} />}
+      <DamageList id={card.id} />
+    </motion.div>
   );
 }

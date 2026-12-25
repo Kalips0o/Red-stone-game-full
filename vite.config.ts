@@ -42,6 +42,8 @@ export default defineConfig({
 			},
 			workbox: {
 				globPatterns: ['**/*.{js,css,html,ico,svg,png}'],
+				// The art weighs over 100 MB: load it when a screen needs it, not on the first visit.
+				globIgnores: ['assets/**/*.png'],
 				maximumFileSizeToCacheInBytes: 2 * 1024 * 1024,
 				navigateFallbackDenylist: [/^\/api/, /^\/socket\.io/],
 			},

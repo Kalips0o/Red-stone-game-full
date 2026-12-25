@@ -11,5 +11,7 @@ export function createDeck(typePlayer: TPlayer, cards: ICard[] = CARDS): IGameCa
         isOnBoard: false,
         isCanAttack: false,
         isOnHand: false,
+        hasWard: false,
+        isFrozen: false,
     }))
 }

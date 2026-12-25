@@ -1,3 +1,5 @@
+import type { CardAbility } from '@/card.types'
+
 export interface OnlineCard {
   id: string
   name: string
@@ -5,11 +7,13 @@ export interface OnlineCard {
   health: number
   attack: number
   type?: 'taunt'
+  ability?: CardAbility
   imageUrl: string
   isOnHand: boolean
   isOnBoard: boolean
   isCanAttack: boolean
   isPlayedThisTurn: boolean
+  hasWard?: boolean
 }
 
 export interface OnlineView {

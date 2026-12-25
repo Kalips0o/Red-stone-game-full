@@ -6,6 +6,7 @@ export const CARDS: ICard[] = [
 		mana: 1,
 		attack: 1,
 		health: 1,
+		ability: 'ward',
 		imageUrl: '/assets/cards/html.png',
 	},
 	{
@@ -20,6 +21,7 @@ export const CARDS: ICard[] = [
 		mana: 1,
 		attack: 2,
 		health: 1,
+		ability: 'charge',
 		imageUrl: '/assets/cards/tailwind.png',
 	},
 	{
@@ -27,6 +29,7 @@ export const CARDS: ICard[] = [
 		mana: 2,
 		attack: 2,
 		health: 2,
+		ability: 'venom',
 		imageUrl: '/assets/cards/webpack.png',
 	},
 	{
@@ -34,6 +37,7 @@ export const CARDS: ICard[] = [
 		mana: 2,
 		attack: 3,
 		health: 2,
+		ability: 'venom',
 		imageUrl: '/assets/cards/js.png',
 	},
 	{
@@ -55,6 +59,7 @@ export const CARDS: ICard[] = [
 		mana: 3,
 		attack: 3,
 		health: 4,
+		ability: 'lifesteal',
 		imageUrl: '/assets/cards/node.png',
 	},
 	{
@@ -69,6 +74,7 @@ export const CARDS: ICard[] = [
 		mana: 3,
 		attack: 4,
 		health: 3,
+		ability: 'charge',
 		imageUrl: '/assets/cards/svelte.png',
 	},
 	{
@@ -121,6 +127,7 @@ export const CARDS: ICard[] = [
 		mana: 5,
 		attack: 6,
 		health: 4,
+		ability: 'ward',
 		imageUrl: '/assets/cards/ts.png',
 	},
 	{
@@ -143,6 +150,7 @@ export const CARDS: ICard[] = [
 		mana: 5,
 		attack: 5,
 		health: 5,
+		ability: 'ward',
 		imageUrl: '/assets/cards/nest-js.png',
 	},
 	{
@@ -157,6 +165,7 @@ export const CARDS: ICard[] = [
 		mana: 6,
 		attack: 5,
 		health: 7,
+		ability: 'lifesteal',
 		imageUrl: '/assets/cards/bootstrap.png',
 	},
 	{
@@ -218,6 +227,7 @@ export const CARDS: ICard[] = [
 		mana: 2,
 		attack: 4,
 		health: 1,
+		ability: 'charge',
 		imageUrl: '/assets/cards/preact.png',
 	},
 	{
@@ -270,6 +280,7 @@ export const CARDS: ICard[] = [
 		mana: 2,
 		attack: 2,
 		health: 1,
+		ability: 'venom',
 		imageUrl: '/assets/cards/handlebars.png',
 	},
 	{
@@ -292,6 +303,7 @@ export const CARDS: ICard[] = [
 		mana: 2,
 		attack: 1,
 		health: 3,
+		ability: 'lifesteal',
 		imageUrl: '/assets/cards/zustand.png',
 	},
 	{

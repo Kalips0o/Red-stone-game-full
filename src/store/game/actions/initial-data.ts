@@ -25,4 +25,5 @@ keyof IGameFnStore
 	aiDifficulty: 'normal',
 	heroPowerUsed: false,
 	opponentPowerUsed: false,
+	rage: 'calm',
 }

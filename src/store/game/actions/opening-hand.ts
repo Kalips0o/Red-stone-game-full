@@ -1,4 +1,5 @@
 import type { IGameStore } from '../game.types'
+import { ensureOpeningPlay } from './combat'
 
 export function canRedrawOpeningHand(state: IGameStore, alreadyRedrawn: boolean) {
   const { player } = state
@@ -13,7 +14,7 @@ export function canRedrawOpeningHand(state: IGameStore, alreadyRedrawn: boolean)
 
 export function redrawOpeningHand(player: IGameStore['player']) {
   const hand = player.deck.filter((card) => card.isOnHand)
-  const remaining = player.deck.filter((card) => !card.isOnHand)
+  const remaining = ensureOpeningPlay(player.deck.filter((card) => !card.isOnHand))
   let toDraw = hand.length
   return {
     ...player,

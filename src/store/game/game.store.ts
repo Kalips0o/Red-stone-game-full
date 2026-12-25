@@ -22,6 +22,9 @@ interface PveGameStore extends IGameStore {
 
 let matchVersion = 0
 
+const canAct = (state: IGameStore) => state.currentTurn === 'player' && !state.isGameOver
+    && state.player.health > 0 && state.opponent.health > 0 && !isBattlePaused()
+
 const useGameStore = create<PveGameStore>((set) => ({
     ...initialGameData,
     
@@ -72,7 +75,7 @@ const useGameStore = create<PveGameStore>((set) => ({
 
                     set(() => finalState);
                     if (!finalState.isGameOver) {
-                        await waitUnpaused(1500);
+                        await waitUnpaused(600);
                         if (isCurrent()) {
                             set(state => ({ ...state, ...endTurnAction(finalState) }));
                         }
@@ -86,45 +89,37 @@ const useGameStore = create<PveGameStore>((set) => ({
 
     playCard: (cardId: string) => {
         set((state) => {
-            if (state.isGameOver || state.player.health <= 0 || state.opponent.health <= 0 || isBattlePaused()) {
+            if (!canAct(state)) {
                 return state;
             }
-            return { ...state, ...playCardAction(state, cardId) };
+            return playCardAction(state, cardId);
         });
     },
 
     returnCard: (cardId: string) => {
         set((state) => {
-            if (state.isGameOver || state.player.health <= 0 || state.opponent.health <= 0 || isBattlePaused()) {
+            if (!canAct(state)) {
                 return state;
             }
-            return { ...state, ...returnCardAction(state, cardId) };
+            return returnCardAction(state, cardId);
         });
     },
 
     attackCard: (attackerId: string, targetId: string) => {
         set((state) => {
-            if (state.isGameOver || state.player.health <= 0 || state.opponent.health <= 0 || isBattlePaused()) {
+            if (!canAct(state)) {
                 return state;
             }
-            const newState = { ...state, ...attackCardAction(state, attackerId, targetId) };
-            if (newState.player?.health <= 0 || newState.opponent?.health <= 0) {
-                newState.isGameOver = true;
-            }
-            return newState;
+            return attackCardAction(state, attackerId, targetId);
         });
     },
 
     attackHero: (attackerId: string) => {
         set((state) => {
-            if (state.isGameOver || state.player.health <= 0 || state.opponent.health <= 0 || isBattlePaused()) {
+            if (!canAct(state)) {
                 return state;
             }
-            const newState = { ...state, ...attackHeroAction(state, attackerId) };
-            if (newState.player?.health <= 0 || newState.opponent?.health <= 0) {
-                newState.isGameOver = true;
-            }
-            return newState;
+            return attackHeroAction(state, attackerId);
         });
     },
 

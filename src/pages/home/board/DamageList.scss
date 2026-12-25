@@ -17,3 +17,19 @@
     0 -2px 0 #1a0505,
     0 0 22px rgba(255, 48, 48, 0.95);
 }
+
+.damage-pop--heal {
+  color: #7dff9a;
+  text-shadow:
+    0 0 10px #000,
+    0 2px 0 #06200e,
+    2px 0 0 #06200e,
+    -2px 0 0 #06200e,
+    0 -2px 0 #06200e,
+    0 0 22px rgba(80, 255, 130, 0.8);
+}
+
+.damage-pop--block {
+  color: #bdf1ff;
+  filter: drop-shadow(0 0 6px #02141c) drop-shadow(0 0 12px #57cfff);
+}
