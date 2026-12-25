@@ -1,0 +1,77 @@
+.small-screen-warning {
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 16px;
+  overflow: auto;
+  background:
+    radial-gradient(circle at 22% 58%, rgba(185, 28, 28, 0.22), transparent 28%),
+    radial-gradient(circle at 78% 18%, rgba(250, 204, 21, 0.08), transparent 24%),
+    linear-gradient(rgba(7, 10, 24, 0.62), rgba(7, 10, 24, 0.88)),
+    url('/assets/start-dark-hall.png') center / cover;
+}
+
+.small-screen-card {
+  width: min(420px, 100%);
+  padding: 22px 20px 20px;
+  border-radius: 24px;
+  border: 1px solid rgba(250, 204, 21, 0.34);
+  background: linear-gradient(180deg, rgba(32, 18, 14, 0.94), rgba(10, 12, 24, 0.96));
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 236, 179, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.small-screen-card__bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.small-screen-kicker {
+  margin: 0;
+  color: #facc15;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+}
+
+.small-screen-card .game-heading {
+  font-size: clamp(1.45rem, 6.2vw, 2rem);
+  text-wrap: balance;
+}
+
+.small-screen-lead {
+  margin: 0;
+  color: #e5e7eb;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.small-screen-art {
+  width: min(100%, 18.5rem);
+  max-height: 34vh;
+  object-fit: contain;
+  mix-blend-mode: screen;
+}
+
+.small-screen-card .button,
+.small-screen-card button {
+  width: 100%;
+}
+
+@media (max-height: 640px) {
+  .small-screen-art {
+    max-height: 26vh;
+  }
+}

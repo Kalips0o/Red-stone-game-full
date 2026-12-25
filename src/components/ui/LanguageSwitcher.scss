@@ -1,0 +1,29 @@
+.lang-switch {
+  display: inline-flex;
+  width: max-content;
+  align-self: flex-start;
+  padding: 4px;
+  gap: 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(250, 204, 21, 0.38);
+  background: rgba(8, 8, 18, 0.72);
+  box-shadow: inset 0 1px 0 rgba(255, 236, 179, 0.08);
+}
+
+.lang-switch button {
+  min-width: 44px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #f8e7b0;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.lang-switch button.active {
+  color: #1f1304;
+  background: linear-gradient(180deg, #fde68a, #ca8a04);
+  box-shadow: 0 0 16px rgba(250, 204, 21, 0.28);
+}

@@ -1,0 +1,139 @@
+import type { HeroId } from './characters.constants'
+
+export const POWER_COST = 2
+
+export type HeroPowerId = HeroId
+export type OpponentPowerId =
+  | 'training'
+  | 'intern'
+  | 'devops'
+  | 'junior'
+  | 'middle'
+  | 'pm'
+  | 'senior'
+  | 'lead'
+  | 'architect'
+  | 'support'
+
+export interface BattlePower {
+  id: string
+  name: string
+  nameEn: string
+  hint: string
+  hintEn: string
+}
+
+export const HERO_POWERS: Record<HeroPowerId, BattlePower> = {
+  astra: {
+    id: 'astra',
+    name: 'Пульс Камня',
+    nameEn: 'Stone Pulse',
+    hint: 'Верни 3 здоровья. Камень лечит тех, кто не суетится.',
+    hintEn: 'Restore 3 health. The stone heals those who do not rush.',
+  },
+  mira: {
+    id: 'mira',
+    name: 'Ответ шипов',
+    nameEn: 'Thorn Reply',
+    hint: 'Уколи врага на 1 и залечи себе 1. Шипы помнят обиду.',
+    hintEn: 'Deal 1 to the foe and heal 1. Thorns remember a slight.',
+  },
+  kai: {
+    id: 'kai',
+    name: 'Пепельный выпад',
+    nameEn: 'Ashen Lunge',
+    hint: 'Нанеси 2 урона герою врага. Пока он думает, ты уже бьёшь.',
+    hintEn: 'Deal 2 damage to the enemy hero. Strike while they think.',
+  },
+  bran: {
+    id: 'bran',
+    name: 'Каменная кладка',
+    nameEn: 'Stone Masonry',
+    hint: 'Верни 4 здоровья. Стена чинит себя сама.',
+    hintEn: 'Restore 4 health. A wall repairs itself.',
+  },
+}
+
+export const OPPONENT_POWERS: Record<number, BattlePower> = {
+  0: {
+    id: 'training',
+    name: 'Гвоздь в спину',
+    nameEn: 'Nail in the Back',
+    hint: 'Манекен чинит себя на 2.',
+    hintEn: 'The dummy repairs 2 health.',
+  },
+  1: {
+    id: 'intern',
+    name: 'Щипок из норы',
+    nameEn: 'Burrow Pinch',
+    hint: 'Гоблин щиплет героя на 1.',
+    hintEn: 'The goblin pinches the hero for 1.',
+  },
+  2: {
+    id: 'devops',
+    name: 'Кривой деплой',
+    nameEn: 'Crooked Deploy',
+    hint: 'Бьёт случайное существо на 1, а если стол пуст — героя.',
+    hintEn: 'Hits a random creature for 1, or the hero if the board is empty.',
+  },
+  3: {
+    id: 'junior',
+    name: 'Карманная кража',
+    nameEn: 'Pocket Theft',
+    hint: 'Крадёт 1 ману, если она ещё есть.',
+    hintEn: 'Steals 1 mana if any remains.',
+  },
+  4: {
+    id: 'middle',
+    name: 'Искра в лицо',
+    nameEn: 'Spark to the Face',
+    hint: 'Бьёт героя на 2.',
+    hintEn: 'Deals 2 damage to the hero.',
+  },
+  5: {
+    id: 'pm',
+    name: 'Срыв срока',
+    nameEn: 'Missed Date',
+    hint: 'Бьёт героя на 1 и лечит себя на 1.',
+    hintEn: 'Deals 1 to the hero and heals 1.',
+  },
+  6: {
+    id: 'senior',
+    name: 'Снисходительный щелчок',
+    nameEn: 'Patronizing Flick',
+    hint: 'Бьёт героя на 2, будто делает одолжение.',
+    hintEn: 'Deals 2 to the hero, as if doing a favor.',
+  },
+  7: {
+    id: 'lead',
+    name: 'Дождь лепестков',
+    nameEn: 'Petal Rain',
+    hint: 'Колет все существа игрока на 1.',
+    hintEn: 'Deals 1 to every player creature.',
+  },
+  8: {
+    id: 'architect',
+    name: 'Заплатка крепости',
+    nameEn: 'Fortress Patch',
+    hint: 'Чинит себя на 3.',
+    hintEn: 'Repairs 3 health.',
+  },
+  9: {
+    id: 'support',
+    name: 'Закрыть тикет',
+    nameEn: 'Close the Ticket',
+    hint: 'Бьёт героя на 2 и зевает.',
+    hintEn: 'Deals 2 to the hero and yawns.',
+  },
+}
+
+export function getHeroPower(heroId?: string | null): BattlePower {
+  if (heroId && heroId in HERO_POWERS) {
+    return HERO_POWERS[heroId as HeroPowerId]
+  }
+  return HERO_POWERS.astra
+}
+
+export function getOpponentPower(stageId?: number): BattlePower {
+  return OPPONENT_POWERS[stageId ?? 0] ?? OPPONENT_POWERS[0]
+}

@@ -8,7 +8,7 @@ interface Props {
 export function GridBoardCards({ deck, isPlayerSide }: Props) {
 
   return (
-    <div className="px-20 flex items-center justify-center gap-2">
+    <div className="px-20 flex items-center justify-center gap-2 pointer-events-none">
       {deck
         .filter(card => card.isOnBoard)
         .map(card => (

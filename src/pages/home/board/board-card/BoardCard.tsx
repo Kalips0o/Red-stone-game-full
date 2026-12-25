@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import type { IGameCard } from "@/store/game/game.types";
 import { motion, AnimatePresence } from "framer-motion";
 import cn from 'clsx';
-import { useGameStore } from "@/store/game/game.store";
+import { useGameSession } from "@/store/game/use-game-session";
 import { useEnemyTarget } from "./useEnemyTarget";
 import { useSelectAttacker } from "@/store/game/actions/select-attacker";
 import { DamageList } from "../DamageList";
@@ -20,7 +20,7 @@ interface Props {
 
 export function BoardCard({ card, isPlayerSide }: Props) {
   const { handleSelectTarget } = useEnemyTarget();
-  const { returnCard, currentTurn, isPlayerTurnNotified, attackCard, opponent } = useGameStore();
+  const { returnCard, currentTurn, isPlayerTurnNotified, attackCard, opponent } = useGameSession();
   const { setCardAttackerId, cardAttackerId } = useSelectAttacker();
   const [isHovered, setIsHovered] = useState(false);
   const [isDestroying, setIsDestroying] = useState(false);
@@ -118,9 +118,10 @@ export function BoardCard({ card, isPlayerSide }: Props) {
     <AnimatePresence>
       {!isDestroying && (
         <motion.div
-          className={cn("h-[11.3rem] w-32 rounded-lg border-2 border-transparent border-solid transition-colors relative no-drag", 
+          className={cn("h-[11.3rem] w-32 rounded-lg border-2 border-transparent border-solid transition-colors relative no-drag pointer-events-auto", 
             {
               'shake-animation': isShaking,
+              'hit-flash': isShaking,
               'border-red-600 shadow-[0_0_20px_rgba(220,38,38,0.8)]': card.health <= 0,
               'cursor-pointer border-green-500 shadow-[0_0_20px_rgba(34,197,94,0.7)] bg-green-400/80': card.isCanAttack && !isSelectPlayerAttacker && isPlayerSide && currentTurn === "player" && !isOpponentDefeated,
               'border-yellow-400 shadow-[0_0_15px_rgba(250,204,21,0.5)] bg-yellow-400/80': isSelectPlayerAttacker && currentTurn === "player" && !isOpponentDefeated,

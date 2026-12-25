@@ -1,4 +1,5 @@
 import type { ICard } from "@/card.types"
+import type { AiDifficulty } from "@/constants/game/campaign.constants"
 
 export type TPlayer = 'player' | 'opponent'
 
@@ -15,16 +16,19 @@ export interface IGameCard extends ICard {
 export interface IHero {
 	deck: IGameCard[]
 	health: number
+	maxHealth: number
 	mana: number
+	maxMana: number
 }
 
 export interface IGameFnStore {
-	startGame: () => void
+	startGame: (stageId?: number) => void
 	endTurn: () => void
 	playCard: (cardId: string) => void
 	returnCard: (cardId: string) => void
 	attackCard: (attackerId: string, targetId: string) => void
 	attackHero: (attackerId: string) => void
+	useHeroPower: () => void
 	
 
 }
@@ -37,6 +41,12 @@ export interface IGameStore extends IGameFnStore {
 	currentTurn: TPlayer
 	turn: number
 	isPlayerTurnNotified: boolean;
+	stageId: number
+	stageTitle: string
+	opponentName: string
+	aiDifficulty: AiDifficulty
+	heroPowerUsed: boolean
+	opponentPowerUsed: boolean
 }
 
 export interface CardStatsProps {

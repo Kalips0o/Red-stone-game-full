@@ -1,0 +1,21 @@
+import { Module } from '@nestjs/common'
+import { ConfigModule } from '@nestjs/config'
+import { AuthModule } from './auth/auth.module'
+import { CampaignModule } from './campaign/campaign.module'
+import { GameModule } from './game/game.module'
+import { MatchesModule } from './matches/matches.module'
+import { PrismaModule } from './prisma/prisma.module'
+import { UsersModule } from './users/users.module'
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true }),
+    PrismaModule,
+    UsersModule,
+    AuthModule,
+    CampaignModule,
+    MatchesModule,
+    GameModule,
+  ],
+})
+export class AppModule {}

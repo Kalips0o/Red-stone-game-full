@@ -1,17 +1,28 @@
-import React from 'react';
+import { useNavigate } from 'react-router-dom'
+import { Button } from '@/components/ui/button/Button'
+import { Heading } from '@/components/ui/heading/Heading'
+import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher'
+import { useI18n } from '@/i18n/use-i18n'
+import './small-screen.scss'
 
-const SmallScreenWarning: React.FC = () => {
+const SmallScreenWarning = () => {
+  const navigate = useNavigate()
+  const { t } = useI18n()
+
   return (
-    <div className="flex flex-col items-center justify-center h-screen bg-white p-4 small-screen-warning">
-      <h1 className="text-[1.8rem] font-bold mb-4 text-gray-700 text-center">
-      Screen too small
-      </h1>
-      <p className="text-[1rem] w-[80%] text-gray-600 text-center mb-6">
-      For the best gaming experience, please use a device with a larger screen.
-      </p>
-      <img src="/assets/small-screen.png" alt="small screen dragonable=false" className="w-[22rem]"/>
+    <div className="small-screen-warning">
+      <div className="small-screen-card">
+        <div className="small-screen-card__bar">
+          <p className="small-screen-kicker">{t('lobbyKicker')}</p>
+          <LanguageSwitcher />
+        </div>
+        <Heading>{t('screenTooSmall')}</Heading>
+        <p className="small-screen-lead">{t('screenTooSmallHint')}</p>
+        <img src="/assets/small-screen.png" alt="" className="small-screen-art" />
+        <Button onClick={() => navigate('/lobby')}>{t('toLobby')}</Button>
+      </div>
     </div>
-  );
-};
+  )
+}
 
-export default SmallScreenWarning;
+export default SmallScreenWarning

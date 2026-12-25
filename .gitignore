@@ -12,6 +12,8 @@ dist
 dist-ssr
 dev-dist
 *.local
+server/.env
+server/dist
 
 # Editor directories and files
 .vscode/*

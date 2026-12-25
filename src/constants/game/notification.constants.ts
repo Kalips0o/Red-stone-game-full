@@ -1,0 +1,3 @@
+export const TURN_NOTICE_MS = 2800
+export const NOTICE_EXIT_MS = 600
+export const TURN_NOTICE_TOTAL_MS = TURN_NOTICE_MS + NOTICE_EXIT_MS

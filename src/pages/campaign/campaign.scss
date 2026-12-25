@@ -1,0 +1,137 @@
+.duel-atlas {
+  position: relative;
+  height: 100dvh;
+  overflow: auto;
+  background: linear-gradient(140deg, #180e13e0, #0b0c13f7), url('/assets/start-dark-hall.png') center / cover fixed;
+  color: #f5e5d4;
+  color-scheme: dark;
+}
+
+.duel-atlas__layout {
+  position: relative;
+  z-index: 2;
+  width: min(94%, 1180px);
+  margin: 0 auto;
+  padding: clamp(16px, 3vh, 30px) 0;
+}
+
+.duel-atlas__header, .duel-atlas__identity, .duel-atlas__stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.duel-atlas__header .game-heading { text-align: left; }
+.duel-atlas__progress { color: #e3cbb6; margin: 6px 0 15px; font-size: .79rem; }
+.duel-atlas__grid { display: grid; grid-template-columns: minmax(225px, .75fr) minmax(0, 1.65fr); align-items: start; gap: 16px; }
+.duel-atlas__rooms { display: grid; gap: 5px; }
+.duel-atlas__rooms button {
+  display: grid;
+  grid-template-columns: 39px minmax(0, 1fr) 16px;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  padding: 3px 9px;
+  border: 1px solid #e8ba7133;
+  border-radius: 7px;
+  background: #100d13cc;
+  text-align: left;
+  line-height: 1.18;
+}
+.duel-atlas__rooms button:hover, .duel-atlas__rooms button[aria-pressed='true'] {
+  border-color: var(--arena);
+  box-shadow: inset 3px 0 var(--arena);
+  background: #3a2828;
+}
+.duel-atlas__rooms img { width: 39px; height: 39px; object-fit: contain; }
+.duel-atlas__rooms strong { display: block; font-size: .77rem; }
+.duel-atlas__rooms small { color: var(--arena); font-size: .64rem; }
+.duel-atlas__rooms svg { color: var(--arena); }
+
+.duel-atlas__entry {
+  position: sticky;
+  top: 8px;
+  overflow: hidden;
+  border: 1px solid #d59d655c;
+  border-radius: 12px;
+  background: #151018;
+  box-shadow: 0 16px 40px #0007;
+}
+.duel-atlas__scene {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-items: end;
+  padding: 36px 0 4px;
+  min-height: clamp(152px, 32vh, 340px);
+  background: linear-gradient(180deg, #100c10b0, #100c1010 42%, #151018), var(--board) center 46% / cover;
+}
+.duel-atlas__scene > span {
+  position: absolute;
+  inset: 9px auto auto 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 1px solid #dbb78a5c;
+  border-radius: 4px;
+  background: #100c10e0;
+  color: var(--arena);
+  font-size: .68rem;
+}
+.duel-atlas__scene img {
+  width: clamp(119px, 26vh, 255px);
+  aspect-ratio: 1;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 15px #0009);
+}
+.duel-atlas__copy { display: grid; gap: 8px; padding: 8px clamp(12px, 2vw, 24px) 16px; }
+.duel-atlas__identity p { margin: 0; color: var(--arena); font-size: .7rem; }
+.duel-atlas__identity h2 {
+  margin: 2px 0 0;
+  font: 400 clamp(1.55rem, 3.2vw, 2.5rem) / 1 Forum, Georgia, serif;
+  color: #ffebcf;
+}
+.duel-atlas__copy > p { font-size: .78rem; line-height: 1.4; margin: 0; color: #e6d0bf; }
+.duel-atlas__copy blockquote { margin: 0; color: var(--arena); font-size: .84rem; }
+.duel-atlas__stats { flex: 0 0 auto; gap: 8px; }
+.duel-atlas__stats > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #fff3da17;
+  padding: 3px 6px;
+  border-radius: 5px;
+  font-weight: 800;
+  font-size: .75rem;
+}
+.duel-atlas__stats > span:first-child svg { color: #ff9a97; }
+.duel-atlas__stats > span:last-child svg { color: #98cfff; }
+.duel-atlas__launch, .duel-atlas__back {
+  width: fit-content;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 4px 12px;
+  border: 1px solid #e5ba8080;
+  border-radius: 5px;
+  font-size: .8rem;
+  font-weight: 800;
+}
+.duel-atlas__launch { background: linear-gradient(130deg, #ffe2aa, #ed9e63); color: #2a110b; }
+.duel-atlas__launch:hover:not(:disabled) { background: #ffdfa7; }
+.duel-atlas__launch:disabled { background: #201921; color: #d3b9ab; cursor: not-allowed; }
+.duel-atlas__back { margin-top: 12px; color: #efc88e; background: #100c10; }
+.duel-atlas__back:hover { background: #30201f; }
+.duel-atlas :focus-visible { outline: 2px solid #ffe4a8; outline-offset: 3px; }
+
+@media (max-width: 650px) {
+  .duel-atlas__grid { grid-template-columns: 1fr; }
+  .duel-atlas__entry { position: static; }
+  .duel-atlas__rooms { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .duel-atlas__rooms button { grid-template-columns: 24px minmax(0, 1fr); padding: 5px; }
+  .duel-atlas__rooms img { width: 24px; height: 24px; }
+  .duel-atlas__rooms svg { grid-column: 1; grid-row: 2; justify-self: center; }
+}

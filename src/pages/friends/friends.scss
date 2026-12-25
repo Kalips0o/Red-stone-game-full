@@ -1,0 +1,88 @@
+.friends-shell {
+  width: min(860px, 100%);
+  padding: 28px;
+  border-radius: 26px;
+  border: 1px solid rgba(250, 204, 21, 0.34);
+  background:
+    linear-gradient(180deg, rgba(28, 16, 14, 0.92), rgba(10, 12, 24, 0.94));
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 236, 179, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.friends-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.friends-head h1,
+.friends-shell h1,
+.friends-head .game-heading,
+.friends-shell .game-heading {
+  margin: 0 !important;
+  text-align: left;
+}
+
+.friends-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.friend-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 10px 16px;
+  border-radius: 18px;
+  border: 1px solid rgba(125, 211, 252, 0.38);
+  background: linear-gradient(180deg, rgba(14, 48, 72, 0.42), rgba(12, 14, 28, 0.72));
+  color: #f8e7b0;
+  text-align: center;
+}
+
+.friend-card img {
+  width: 118px;
+  height: 118px;
+  object-fit: cover;
+  border-radius: 22px;
+  background: transparent;
+  box-shadow:
+    0 0 0 2px rgba(125, 211, 252, 0.55),
+    0 10px 20px rgba(0, 0, 0, 0.45);
+}
+
+.friend-card span {
+  color: #e5e7eb;
+  font-size: 0.82rem;
+}
+
+.friends-link {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #f8e7b0;
+  font-size: 0.9rem;
+}
+
+.friends-link input {
+  border: 1px solid rgba(250, 204, 21, 0.35);
+  background: rgba(255, 255, 255, 0.06);
+  color: white;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+@media (max-width: 860px) {
+  .friends-grid,
+  .friends-head {
+    grid-template-columns: 1fr 1fr;
+    display: grid;
+  }
+}

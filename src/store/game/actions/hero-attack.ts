@@ -1,6 +1,5 @@
 import type { IGameStore } from '../game.types'
 import { getCardById } from './attack-card'
-import { useNotificationStore } from '@/store/notiffication/notification.store'
 import { useDamageStore } from './damage.store'
 import { EnumTypeCard } from '@/card.types'
 import { create } from 'zustand'
@@ -46,32 +45,15 @@ export const attackHeroAction = (state: IGameStore, attackerId: string
 
 		if (isAttackerPlayer) {
 			useSoundStore.getState().playOpponentScream();
-			const opponentImage = document.querySelector('.right-10.top-2 img');
-			if (opponentImage) {
-				opponentImage.classList.add('shake');
-				setTimeout(() => {
-					opponentImage.classList.remove('shake');
-				}, 500);
-			}
 		} else {
 			useSoundStore.getState().playPlayerScream();
 		}
 
 		if (opponent.health <= 0) {
-			setTimeout(() => {
-				useGameStore.setState(state => ({
-					...state,
-					isGameOver: true,
-					isGameStarted: false
-				}));
-
-				useNotificationStore
-					.getState()
-					.show(
-						isAttackerPlayer ? 'You win' : 'You lose',
-						isAttackerPlayer ? 'win' : 'lose'
-					);
-			}, 5000);
+			useGameStore.setState(state => ({
+				...state,
+				isGameOver: true,
+			}));
 		}
 	}
 

@@ -1,41 +1,68 @@
 .button {
-  @apply py-3 px-5 rounded-lg primary-gradient text-[#D06E14] font-bold text-xl transition-all duration-300 ease-in-out;
+  position: relative;
+  padding: 0.85rem 1.25rem;
+  border-radius: 14px;
+  border: 1px solid rgba(250, 204, 21, 0.55);
+  background:
+    linear-gradient(180deg, #f6d27a 0%, #c9841a 48%, #8a4b0d 100%);
+  color: #2a1604;
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: 0.03em;
+  text-shadow: 0 1px 0 rgba(255, 236, 179, 0.35);
+  box-shadow:
+    0 8px 18px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 248, 220, 0.55),
+    inset 0 -3px 0 rgba(90, 40, 8, 0.35);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
 
   &:hover,
   &.active {
-    @apply text-brown-500;
-    box-shadow: 0 2.5px 0 #b23909;
-    cursor: url('public/assets/cursors/Cursor.cur'), pointer;
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+    box-shadow:
+      0 10px 22px rgba(0, 0, 0, 0.4),
+      0 0 18px rgba(250, 204, 21, 0.22),
+      inset 0 1px 0 rgba(255, 248, 220, 0.6);
+    cursor: url('/assets/cursors/Cursor.cur'), pointer;
   }
 
-
-
   &.secondary {
-    @apply secondary-gradient text-[#ffb057];
-    box-shadow: -1px 3px 0 #642206;
+    color: #fde68a;
+    border-color: rgba(250, 204, 21, 0.38);
+    background:
+      linear-gradient(180deg, rgba(92, 48, 16, 0.95), rgba(28, 16, 12, 0.96));
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+    box-shadow:
+      0 8px 16px rgba(0, 0, 0, 0.32),
+      inset 0 1px 0 rgba(255, 236, 179, 0.12);
 
     &:hover,
     &.active {
-      @apply text-yellow-500;
-      box-shadow: 0 2.5px 0 #642206;
+      color: #fef3c7;
+      border-color: rgba(250, 204, 21, 0.7);
     }
   }
 
   &.gray {
-    @apply gray-gradient text-gray-700;
-    box-shadow: -1px 3px 0 #434343;
+    color: #e5e7eb;
+    border-color: rgba(148, 163, 184, 0.35);
+    background:
+      linear-gradient(180deg, rgba(55, 65, 81, 0.95), rgba(17, 24, 39, 0.96));
+    text-shadow: none;
+    box-shadow:
+      0 8px 16px rgba(0, 0, 0, 0.28),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
 
     &:hover {
-      box-shadow: 0 2.5px 0 #434343;
+      color: #fff;
     }
   }
 
   &.start {
     height: 5rem;
     width: 5rem;
-
     border-radius: 50% 0% 50% 50%;
-
     transform: rotate(-46deg);
     display: flex;
     justify-content: center;
@@ -43,19 +70,6 @@
     position: relative;
     color: #cdcbc8;
     background: radial-gradient(circle, rgba(61, 56, 163, 0.308) 0%, rgba(81, 81, 228, 0.21) 44%, rgba(10, 10, 56, 0.644) 83%);
-
-    &::after {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      border-radius: inherit;
-      opacity: 0;
-      transition: opacity 0.3s;
-      z-index: -1;
-    }
 
     span {
       transform: rotate(47deg);
@@ -74,19 +88,18 @@
         box-shadow: 0 0 50px rgb(155, 255, 255);
       }
     }
-
-    &:hover {
-      background: radial-gradient(circle, rgba(61, 56, 163, 0.392) 0%, rgba(81, 81, 228, 0.479) 44%, rgba(10, 10, 56, 0.712) 83%);
-    }
   }
 
   &.disabled {
-    @apply grayscale cursor-not-allowed;
+    filter: grayscale(0.7);
+    cursor: not-allowed;
     box-shadow: none;
+    transform: none;
   }
 
   &.circle {
-    @apply rounded-full py-3 px-3;
+    border-radius: 999px;
+    padding: 0.75rem;
   }
 
   &.endTurn {
@@ -96,7 +109,6 @@
     font-size: 18px;
     font-weight: bold;
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
-
     position: relative;
     width: 240px;
     height: 60px;
@@ -113,14 +125,11 @@
       0 4px 6px rgba(0, 0, 0, 0.47),
       inset 0 2px 5px rgba(255, 255, 255, 0.1);
 
-
-
     &:hover {
       background: radial-gradient(circle, rgba(231, 52, 11, 0.93), rgba(12, 7, 0, 0.95));
       border: 2px solid rgba(231, 51, 11, 0.553);
-      box-shadow:
-        0 5px 7px rgba(0, 0, 0, 0.4),
-        inset 0 3px 6px rgba(255, 255, 255, 0.15);
+      transform: none;
+      filter: none;
     }
 
     span {
@@ -173,6 +182,7 @@
       box-shadow: none;
       background: radial-gradient(circle, rgba(125, 101, 62, 0.5), rgba(85, 65, 42, 0.45));
       border-color: #a08550;
+      filter: none;
 
       span {
         background: linear-gradient(to bottom, #8e8e8e, #5a5a5a);

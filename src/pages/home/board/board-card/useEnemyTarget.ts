@@ -1,8 +1,8 @@
 import { useSelectAttacker } from "@/store/game/actions/select-attacker";
-import { useGameStore } from "@/store/game/game.store";
+import { useGameSession } from "@/store/game/use-game-session";
 
 export function useEnemyTarget() {
-  const { attackHero, attackCard, currentTurn } = useGameStore();
+  const { attackHero, attackCard, currentTurn } = useGameSession();
   const { cardAttackerId, setCardAttackerId } = useSelectAttacker();
 
   

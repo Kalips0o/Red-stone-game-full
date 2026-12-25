@@ -7,7 +7,7 @@ interface Props extends PropsWithChildren {
 
 export function SectionSide({isPlayer, children}:Props   ) {
 	return (
-        <section className={cn('absolute w-full h-[50vh] left-0',
+        <section className={cn('absolute w-full h-[50vh] left-0 pointer-events-none',
         {
             'pt-[6rem] pb-7 top-0 flex flex-col justify-end': !isPlayer,
             'pb-[6rem] pt-7 bottom-0': isPlayer

@@ -1,0 +1,217 @@
+.board-theme {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background-color: #120e15;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.board-theme::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(4, 6, 16, 0.28), rgba(4, 6, 16, 0.18) 42%, rgba(4, 6, 16, 0.38)),
+    radial-gradient(circle at center, transparent 38%, rgba(3, 4, 12, 0.34) 100%);
+  z-index: 0;
+}
+
+.board-theme--online::before {
+  background:
+    linear-gradient(180deg, rgba(8, 16, 28, 0.38), rgba(8, 18, 24, 0.22) 42%, rgba(6, 12, 20, 0.48)),
+    radial-gradient(circle at center, transparent 34%, rgba(4, 10, 18, 0.42) 100%);
+}
+
+.board-theme > * {
+  z-index: 2;
+}
+
+.board-theme > .board-atmosphere {
+  z-index: 1;
+}
+
+.dragon-flight {
+  position: fixed;
+  top: 18%;
+  left: 0;
+  width: 120px;
+  height: 120px;
+  z-index: 3;
+  opacity: 0.92;
+  pointer-events: none;
+  background-size: contain;
+  background-repeat: no-repeat;
+  animation: dragonFlight 42s ease-in-out forwards;
+}
+
+.board-theme > .exit-to-menu {
+  z-index: 70;
+}
+
+.board-theme > .pause-menu {
+  z-index: 90;
+}
+
+.board-arena {
+  position: absolute;
+  top: 4.65rem;
+  left: 7.25rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(230px, 30vw);
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 1px solid #dcbca253;
+  border-radius: 6px;
+  background: #100d16e6;
+  color: var(--arena);
+  line-height: 1.15;
+  pointer-events: none;
+}
+
+.board-arena svg { flex: 0 0 auto; }
+.board-arena strong { display: block; font-size: .73rem; }
+.board-arena span {
+  display: block;
+  margin-top: 2px;
+  color: #e7d4be;
+  font-size: .62rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.board-stat-legend {
+  position: absolute;
+  top: 7.35rem;
+  left: 7.25rem;
+  z-index: 12;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  max-width: min(260px, 34vw);
+  padding: 5px 8px;
+  border: 1px solid #dcbca253;
+  border-radius: 6px;
+  background: #100d16e6;
+  color: #e7d4be;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+
+.board-stat-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.board-stat-legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+.board-stat-legend__mana { background: #38bdf8; }
+.board-stat-legend__attack { background: #facc15; }
+.board-stat-legend__health { background: #ef4444; }
+
+.board-redraw {
+  position: absolute;
+  right: 1.65rem;
+  bottom: 4.65rem;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 9px;
+  border: 1px solid #e8ba7170;
+  border-radius: 6px;
+  background: #100d16ee;
+  color: #ffe4ab;
+  font-size: .73rem;
+  font-weight: 800;
+}
+.board-redraw:hover:not(:disabled) { background: #412724; border-color: #ffe4ab; }
+.board-redraw:disabled { color: #e0caba; border-color: #e8ba7139; cursor: default; }
+.board-redraw:focus-visible { outline: 2px solid #ffe4ab; outline-offset: 3px; }
+
+.board-end-turn {
+  position: absolute;
+  top: calc(50% + 0.7rem);
+  right: 1.7rem;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  width: auto;
+}
+
+.board-theme section.pointer-events-none > *:not(.pointer-events-none) {
+  pointer-events: auto;
+}
+
+.board-theme--hit {
+  animation: board-hit 0.35s ease-out;
+}
+
+@keyframes board-hit {
+  0% { filter: brightness(1.18) saturate(1.15); }
+  100% { filter: none; }
+}
+
+.hit-flash {
+  animation: hit-flash 0.45s ease-out;
+}
+
+@keyframes hit-flash {
+  0% {
+    filter: brightness(1.8) saturate(1.4);
+    box-shadow: 0 0 28px rgba(255, 48, 48, 0.9);
+  }
+  100% {
+    filter: none;
+    box-shadow: none;
+  }
+}
+
+@media (max-width: 992px) {
+  .board-arena,
+  .board-stat-legend {
+    left: 1rem;
+    max-width: min(220px, 46vw);
+  }
+
+  .board-end-turn {
+    right: 0.7rem;
+  }
+
+  .board-redraw {
+    right: 0.7rem;
+    bottom: 4.1rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .board-arena {
+    top: 4.1rem;
+  }
+
+  .board-stat-legend {
+    top: 6.5rem;
+    font-size: 0.56rem;
+  }
+
+  .board-end-turn {
+    top: calc(50% + 0.2rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board-theme--hit, .board-theme .hit-flash, .board-theme .dragon-flight { animation: none; }
+}

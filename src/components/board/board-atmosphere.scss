@@ -1,0 +1,480 @@
+.board-atmosphere {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.board-atmosphere .fx {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}
+
+.fog,
+.palace-mist,
+.lava-heat,
+.deadline-smoke,
+.cave-glow,
+.pipeline-glow,
+.storm-flash {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* Junior grove: fireflies */
+.board-atmosphere--grove .fx {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fde68a;
+  box-shadow:
+    0 0 10px 3px rgba(253, 230, 138, 0.85),
+    0 0 22px 8px rgba(96, 165, 250, 0.28);
+  animation: firefly-drift 9s ease-in-out infinite;
+}
+
+.board-atmosphere--grove .fx:nth-child(3n) {
+  background: #93c5fd;
+  box-shadow:
+    0 0 10px 3px rgba(147, 197, 253, 0.8),
+    0 0 20px 7px rgba(59, 130, 246, 0.3);
+}
+
+@keyframes firefly-drift {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(0.7);
+    opacity: 0.15;
+  }
+  22% {
+    transform: translate(var(--dx1, 16px), var(--dy1, -20px)) scale(1);
+    opacity: 1;
+  }
+  48% {
+    transform: translate(var(--dx2, -18px), var(--dy2, 10px)) scale(0.85);
+    opacity: 0.35;
+  }
+  74% {
+    transform: translate(var(--dx3, 12px), var(--dy3, 18px)) scale(1.1);
+    opacity: 0.95;
+  }
+}
+
+/* Training swamp: fog */
+.board-atmosphere--swamp .fog {
+  left: -20%;
+  width: 140%;
+  height: 52%;
+  filter: blur(22px);
+  opacity: 0.78;
+}
+
+.board-atmosphere--swamp .fog-a {
+  bottom: 4%;
+  background: radial-gradient(ellipse at 30% 70%, rgba(186, 214, 190, 0.55), transparent 62%);
+  animation: fog-drift 22s ease-in-out infinite alternate;
+}
+
+.board-atmosphere--swamp .fog-b {
+  bottom: 14%;
+  height: 42%;
+  background: radial-gradient(ellipse at 70% 60%, rgba(120, 168, 150, 0.48), transparent 64%);
+  animation: fog-drift 28s ease-in-out infinite alternate-reverse;
+}
+
+.board-atmosphere--swamp .fog-c {
+  bottom: 0;
+  height: 28%;
+  background: linear-gradient(180deg, transparent, rgba(12, 28, 24, 0.45));
+  filter: blur(10px);
+  animation: fog-breathe 12s ease-in-out infinite;
+}
+
+.board-atmosphere--swamp .fx {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #bbf7d0;
+  box-shadow: 0 0 12px 4px rgba(134, 239, 172, 0.45);
+  animation: swamp-wisp 11s ease-in-out infinite;
+}
+
+@keyframes fog-drift {
+  from {
+    transform: translateX(-6%) translateY(0);
+  }
+  to {
+    transform: translateX(8%) translateY(-12px);
+  }
+}
+
+@keyframes fog-breathe {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+@keyframes swamp-wisp {
+  0%,
+  100% {
+    transform: translate(0, 0);
+    opacity: 0.1;
+  }
+  35% {
+    transform: translate(var(--dx1, 10px), var(--dy1, -28px));
+    opacity: 0.8;
+  }
+  70% {
+    transform: translate(var(--dx2, -14px), var(--dy2, -8px));
+    opacity: 0.25;
+  }
+}
+
+/* Intern cave: dust and torch glow */
+.board-atmosphere--cave .cave-glow {
+  left: 2%;
+  bottom: 18%;
+  width: 28%;
+  height: 42%;
+  background: radial-gradient(circle, rgba(251, 146, 60, 0.28), transparent 68%);
+  animation: torch-flicker 2.4s ease-in-out infinite;
+}
+
+.board-atmosphere--cave .fx {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(253, 230, 138, 0.8);
+  animation: dust-rise 10s linear infinite;
+}
+
+@for $i from 1 through 16 {
+  .board-atmosphere--cave .fx:nth-child(#{$i + 1}) {
+    left: #{3 + ($i * 6.1) % 94}#{'%'};
+    bottom: #{-4 + ($i % 5)}#{'%'};
+    animation-delay: #{$i * -0.55}s;
+    animation-duration: #{8 + ($i % 5)}s;
+  }
+}
+
+@keyframes torch-flicker {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  40% {
+    opacity: 0.9;
+    transform: scale(1.06);
+  }
+  70% {
+    opacity: 0.4;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes dust-rise {
+  from {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.7;
+  }
+  to {
+    transform: translateY(-110vh);
+    opacity: 0;
+  }
+}
+
+/* DevOps: crystal pulses and sparks */
+.board-atmosphere--pipeline .pipeline-glow {
+  inset: 0;
+  background:
+    radial-gradient(circle at 12% 28%, rgba(34, 211, 238, 0.16), transparent 22%),
+    radial-gradient(circle at 86% 24%, rgba(74, 222, 128, 0.14), transparent 20%),
+    radial-gradient(circle at 78% 78%, rgba(34, 211, 238, 0.12), transparent 18%);
+  animation: crystal-pulse 4.5s ease-in-out infinite;
+}
+
+.board-atmosphere--pipeline .fx {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #67e8f9;
+  box-shadow: 0 0 10px 3px rgba(34, 211, 238, 0.7);
+  animation: spark-float 8s ease-in-out infinite;
+}
+
+.board-atmosphere--pipeline .fx:nth-child(odd) {
+  background: #86efac;
+  box-shadow: 0 0 10px 3px rgba(74, 222, 128, 0.65);
+}
+
+@for $i from 1 through 14 {
+  .board-atmosphere--pipeline .fx:nth-child(#{$i + 1}) {
+    left: #{6 + ($i * 6.7) % 88}#{'%'};
+    top: #{10 + ($i * 9) % 76}#{'%'};
+    animation-delay: #{$i * -0.42}s;
+  }
+}
+
+@keyframes crystal-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes spark-float {
+  0%,
+  100% {
+    transform: translateY(0) scale(0.8);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translateY(-18px) scale(1.15);
+    opacity: 1;
+  }
+}
+
+/* Middle: rain and lightning */
+.board-atmosphere--storm .storm-flash {
+  inset: 0;
+  background: rgba(255, 244, 200, 0.0);
+  animation: lightning-flash 8s infinite;
+}
+
+.board-atmosphere--storm .fx {
+  width: 1.5px;
+  height: 18px;
+  background: linear-gradient(180deg, transparent, rgba(226, 232, 240, 0.55));
+  animation: rain-fall 0.9s linear infinite;
+}
+
+@for $i from 1 through 32 {
+  .board-atmosphere--storm .fx:nth-child(#{$i + 1}) {
+    left: #{($i * 3.1) % 100}#{'%'};
+    top: #{-10 - ($i % 8) * 4}#{'%'};
+    animation-delay: #{$i * -0.07}s;
+    animation-duration: #{0.7 + ($i % 5) * 0.12}s;
+    height: #{12 + ($i % 10)}px;
+    opacity: #{0.25 + ($i % 4) * 0.12};
+  }
+}
+
+@keyframes rain-fall {
+  from {
+    transform: translateY(-10vh);
+  }
+  to {
+    transform: translateY(120vh);
+  }
+}
+
+@keyframes lightning-flash {
+  0%,
+  88%,
+  100% {
+    background: rgba(255, 244, 200, 0);
+  }
+  89% {
+    background: rgba(255, 244, 200, 0.22);
+  }
+  90% {
+    background: rgba(255, 244, 200, 0);
+  }
+  91.4% {
+    background: rgba(255, 244, 200, 0.34);
+  }
+  92.4% {
+    background: rgba(255, 244, 200, 0);
+  }
+}
+
+/* PM: candle embers */
+.board-atmosphere--deadline .deadline-smoke {
+  left: 4%;
+  top: 18%;
+  width: 34%;
+  height: 50%;
+  background: radial-gradient(ellipse, rgba(120, 113, 108, 0.18), transparent 70%);
+  filter: blur(16px);
+  animation: fog-drift 16s ease-in-out infinite alternate;
+}
+
+.board-atmosphere--deadline .fx {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fdba74;
+  box-shadow: 0 0 10px 3px rgba(251, 146, 60, 0.7);
+  animation: ember-rise 8s linear infinite;
+}
+
+@for $i from 1 through 16 {
+  .board-atmosphere--deadline .fx:nth-child(#{$i + 1}) {
+    left: #{4 + ($i * 5.8) % 90}#{'%'};
+    bottom: #{-2 + ($i % 4)}#{'%'};
+    animation-delay: #{$i * -0.48}s;
+    animation-duration: #{6 + ($i % 5)}s;
+  }
+}
+
+@keyframes ember-rise {
+  from {
+    transform: translateY(0) translateX(0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-105vh) translateX(18px);
+    opacity: 0;
+  }
+}
+
+/* Senior palace: floating crystals and mist */
+.board-atmosphere--palace .palace-mist {
+  inset: auto 0 0;
+  height: 42%;
+  background: linear-gradient(180deg, transparent, rgba(191, 219, 254, 0.18));
+  filter: blur(8px);
+  animation: fog-breathe 10s ease-in-out infinite;
+}
+
+.board-atmosphere--palace .fx {
+  width: 10px;
+  height: 16px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(147, 197, 253, 0.2));
+  clip-path: polygon(50% 0, 100% 38%, 78% 100%, 22% 100%, 0 38%);
+  opacity: 0.55;
+  animation: crystal-float 12s ease-in-out infinite;
+}
+
+@for $i from 1 through 14 {
+  .board-atmosphere--palace .fx:nth-child(#{$i + 1}) {
+    left: #{5 + ($i * 6.8) % 90}#{'%'};
+    top: #{6 + ($i * 8) % 70}#{'%'};
+    animation-delay: #{$i * -0.7}s;
+    transform: scale(#{0.6 + ($i % 5) * 0.12});
+  }
+}
+
+@keyframes crystal-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-6deg);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translateY(-16px) rotate(8deg);
+    opacity: 0.8;
+  }
+}
+
+/* Lead: falling rose petals */
+.board-atmosphere--roses .fx {
+  width: 12px;
+  height: 8px;
+  border-radius: 80% 0 80% 0;
+  background: #be123c;
+  box-shadow: 0 0 8px rgba(190, 18, 60, 0.35);
+  animation: petal-fall 11s linear infinite;
+}
+
+.board-atmosphere--roses .fx:nth-child(3n) {
+  background: #9f1239;
+  width: 10px;
+  height: 7px;
+}
+
+.board-atmosphere--roses .fx:nth-child(4n) {
+  background: #fb7185;
+}
+
+@for $i from 1 through 20 {
+  .board-atmosphere--roses .fx:nth-child(#{$i}) {
+    left: #{($i * 5.1) % 98}#{'%'};
+    top: #{-8 - ($i % 6) * 3}#{'%'};
+    animation-delay: #{$i * -0.55}s;
+    animation-duration: #{9 + ($i % 6)}s;
+  }
+}
+
+@keyframes petal-fall {
+  from {
+    transform: translateY(-8vh) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.9;
+  }
+  to {
+    transform: translateY(112vh) rotate(280deg);
+    opacity: 0.2;
+  }
+}
+
+/* Architect: lava embers */
+.board-atmosphere--lava .lava-heat {
+  inset: 0;
+  background:
+    radial-gradient(circle at 8% 80%, rgba(249, 115, 22, 0.22), transparent 24%),
+    radial-gradient(circle at 92% 78%, rgba(239, 68, 68, 0.2), transparent 22%),
+    radial-gradient(circle at 50% 0%, rgba(127, 29, 29, 0.18), transparent 30%);
+  animation: crystal-pulse 5s ease-in-out infinite;
+}
+
+.board-atmosphere--lava .fx {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fb923c;
+  box-shadow: 0 0 12px 4px rgba(249, 115, 22, 0.7);
+  animation: ember-rise 7s linear infinite;
+}
+
+@for $i from 1 through 18 {
+  .board-atmosphere--lava .fx:nth-child(#{$i + 1}) {
+    left: #{($i * 5.4) % 98}#{'%'};
+    bottom: #{-3 + ($i % 4)}#{'%'};
+    animation-delay: #{$i * -0.4}s;
+    animation-duration: #{5.5 + ($i % 5)}s;
+  }
+}
+
+/* Support: lantern dust */
+.board-atmosphere--tickets .fx {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(253, 230, 138, 0.75);
+  animation: dust-rise 12s linear infinite;
+}
+
+@for $i from 1 through 14 {
+  .board-atmosphere--tickets .fx:nth-child(#{$i}) {
+    left: #{4 + ($i * 6.8) % 92}#{'%'};
+    bottom: #{-2 + ($i % 4)}#{'%'};
+    animation-delay: #{$i * -0.7}s;
+    animation-duration: #{9 + ($i % 5)}s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board-atmosphere *,
+  .board-atmosphere .fx {
+    animation: none !important;
+  }
+}

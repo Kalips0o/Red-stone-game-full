@@ -1,0 +1,288 @@
+.rules-screen {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 28px 20px 36px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background:
+    linear-gradient(180deg, rgba(7, 8, 18, 0.55), rgba(7, 8, 18, 0.82)),
+    url('/assets/start-dark-hall.png') center / cover;
+  background-attachment: fixed;
+}
+
+.rules-shell {
+  width: min(720px, 100%);
+  padding: 28px 26px 22px;
+  border-radius: 22px;
+  border: 1px solid rgba(250, 204, 21, 0.32);
+  background: linear-gradient(180deg, rgba(32, 18, 14, 0.94), rgba(10, 12, 24, 0.96));
+  box-shadow:
+    0 28px 70px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 236, 179, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.rules-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rules-kicker {
+  margin: 0;
+  color: #facc15;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+}
+
+.rules-shell .game-heading {
+  text-align: left;
+  letter-spacing: 0.04em;
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+}
+
+.rules-lead,
+.rules-block p {
+  margin: 0;
+  color: #e5e7eb;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.rules-toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rules-toc a {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(250, 204, 21, 0.28);
+  background: rgba(8, 10, 20, 0.55);
+  color: #f8e7b0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.rules-toc a:hover {
+  border-color: rgba(250, 204, 21, 0.7);
+  color: #fff3d4;
+}
+
+.rules-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(250, 204, 21, 0.16);
+  background: rgba(255, 255, 255, 0.03);
+  scroll-margin-top: 18px;
+}
+
+.rules-steps {
+  margin: 0;
+  padding-left: 1.2rem;
+  color: #e5e7eb;
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.rules-steps li + li {
+  margin-top: 6px;
+}
+
+.rules-block h2 {
+  margin: 0;
+  color: #f8e7b0;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.rules-card-demo {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+}
+
+.rules-card-art {
+  position: relative;
+  width: 168px;
+}
+
+.rules-card-demo img {
+  width: 168px;
+  height: auto;
+  border-radius: 10px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+}
+
+.rules-callout {
+  position: absolute;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(8, 10, 18, 0.88);
+  color: #f8e7b0;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.rules-callout--mana {
+  top: 8px;
+  left: 42px;
+}
+
+.rules-callout--attack {
+  bottom: 10px;
+  left: -6px;
+}
+
+.rules-callout--health {
+  right: -8px;
+  bottom: 10px;
+}
+
+.rules-powers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.rules-powers li {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(8, 10, 18, 0.35);
+}
+
+.rules-powers strong {
+  color: #f8e7b0;
+}
+
+.rules-powers span {
+  color: #fde68a;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.rules-powers em {
+  color: #d1d5db;
+  font-size: 0.82rem;
+  font-style: normal;
+  line-height: 1.4;
+}
+
+.rules-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rules-legend li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+
+.rules-legend strong {
+  display: block;
+  color: #f8e7b0;
+  font-size: 0.95rem;
+}
+
+.rules-legend span:last-child {
+  color: #d1d5db;
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.rules-orb {
+  width: 18px;
+  height: 18px;
+  margin-top: 3px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.18);
+}
+
+.rules-orb--mana { background: radial-gradient(circle at 35% 30%, #7dd3fc, #0369a1); }
+.rules-orb--attack { background: radial-gradient(circle at 35% 30%, #fde047, #ca8a04); }
+.rules-orb--health { background: radial-gradient(circle at 35% 30%, #fca5a5, #b91c1c); }
+
+.rules-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.rules-actions button {
+  width: 100%;
+}
+
+.rules-actions button:first-child:nth-last-child(3) {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 768px) {
+  .rules-screen {
+    padding: 16px 12px 28px;
+    background-attachment: scroll;
+  }
+
+  .rules-shell {
+    padding: 20px 16px 18px;
+    border-radius: 16px;
+    gap: 12px;
+  }
+
+  .rules-shell .game-heading {
+    font-size: clamp(1.45rem, 7vw, 2rem);
+  }
+
+  .rules-lead,
+  .rules-block p,
+  .rules-steps {
+    font-size: 0.86rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .rules-card-demo,
+  .rules-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .rules-card-art,
+  .rules-card-demo img {
+    width: min(168px, 70vw);
+  }
+
+  .rules-callout--attack {
+    left: 0;
+  }
+
+  .rules-callout--health {
+    right: 0;
+  }
+}

@@ -1,0 +1,114 @@
+.lobby-shell {
+  width: min(920px, 100%);
+  padding: 28px;
+  border-radius: 26px;
+  border: 1px solid rgba(250, 204, 21, 0.34);
+  background:
+    linear-gradient(180deg, rgba(28, 16, 14, 0.92), rgba(10, 12, 24, 0.94));
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 236, 179, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.lobby-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.lobby-header h1,
+.lobby-header .game-heading {
+  margin: 0 !important;
+  text-align: left;
+}
+
+.lobby-kicker {
+  margin: 0 0 6px;
+  color: #facc15;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+}
+
+.lobby-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lobby-modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.lobby-lang {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.lobby-mode {
+  position: relative;
+  min-height: 156px;
+  padding: 15px 34px 15px 15px;
+  border-radius: 10px;
+  border: 1px solid #e8ba7155;
+  background:
+    linear-gradient(105deg, #100c10fa 5%, #100c10c4 62%, #100c1044),
+    var(--lobby-room) center / cover;
+  color: #f8e7b0;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: inset 0 1px 0 rgba(255, 236, 179, 0.08);
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.lobby-mode--campaign { --lobby-room: url('/assets/boards/junior.png'); --lobby-sigil: #87dcf1; }
+.lobby-mode--training { --lobby-room: url('/assets/boards/training.png'); --lobby-sigil: #cfe2a5; }
+.lobby-mode--online { --lobby-room: url('/assets/boards/online.png'); --lobby-sigil: #f8b884; }
+.lobby-mode--friends { --lobby-room: url('/assets/start-dark-hall.png'); --lobby-sigil: #e6b9ff; }
+.lobby-mode svg { color: var(--lobby-sigil); }
+.lobby-mode__arrow { position: absolute; right: 12px; bottom: 13px; }
+
+.lobby-mode strong {
+  font-size: 1.15rem;
+}
+
+.lobby-mode span {
+  color: #e5e7eb;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.lobby-mode:hover {
+  transform: translateY(-3px);
+  border-color: var(--lobby-sigil);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32), 0 0 24px rgba(250, 204, 21, 0.16);
+}
+
+.lobby-mode:focus-visible { outline: 2px solid var(--lobby-sigil); outline-offset: 3px; }
+
+.lobby-secondary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 860px) {
+  .lobby-header,
+  .lobby-modes,
+  .lobby-secondary {
+    grid-template-columns: 1fr;
+    display: grid;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lobby-mode { transition: none; }
+  .lobby-mode:hover { transform: none; }
+}

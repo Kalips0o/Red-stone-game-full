@@ -1,11 +1,9 @@
-import { MAX_MANA } from "@/constants/game/core.constants";
 import type { IGameCard, IGameStore, TPlayer } from "../game.types";
 import { drawCardsAction } from "./draw-cards";
 import { useNotificationStore } from "@/store/notiffication/notification.store";
-import { useSoundStore } from "./hero-attack";
 
-const getNewMana = (currentTurn: number) => {
-  return Math.min(currentTurn, MAX_MANA);
+const getNewMana = (currentTurn: number, maxMana: number) => {
+  return Math.min(currentTurn, maxMana);
 };
 
 const updateCardOnTheEndTurn = (deck: IGameCard[]) =>
@@ -17,20 +15,9 @@ const updateCardOnTheEndTurn = (deck: IGameCard[]) =>
 
 export const endTurnAction = (state: IGameStore): Partial<IGameStore> => {
   if (state.isGameOver || state.player.health <= 0 || state.opponent.health <= 0) {
-    const winner = state.player.health > 0 ? 'player' : 'opponent';
-    
-    
-    useNotificationStore.getState().show( winner === 'player' ? 'win' : 'lose');
-    if (winner === 'player') {
-      useSoundStore.getState().playWin();
-    } else {
-      useSoundStore.getState().playLose();
-    }
-
     return {
       ...state,
       isGameOver: true,
-      isGameStarted: false
     };
   }
 
@@ -42,9 +29,9 @@ export const endTurnAction = (state: IGameStore): Partial<IGameStore> => {
   let newOpponentMana = state.opponent.mana;
 
   if (isNewTurnPlayer) {
-    newPlayerMana = getNewMana(newTurnNumber);
+    newPlayerMana = getNewMana(newTurnNumber, state.player.maxMana);
   } else {
-    newOpponentMana = getNewMana(newTurnNumber);
+    newOpponentMana = getNewMana(newTurnNumber, state.opponent.maxMana);
   }
 
   const updatedState = {
@@ -60,7 +47,9 @@ export const endTurnAction = (state: IGameStore): Partial<IGameStore> => {
       mana: newOpponentMana,
       deck: updateCardOnTheEndTurn(state.opponent.deck)
     },
-    turn: newTurnNumber
+    turn: newTurnNumber,
+    heroPowerUsed: isNewTurnPlayer ? false : state.heroPowerUsed,
+    opponentPowerUsed: isNewTurnPlayer ? state.opponentPowerUsed : false,
   };
 
   if (!isNewTurnPlayer) {
@@ -75,8 +64,8 @@ export const endTurnAction = (state: IGameStore): Partial<IGameStore> => {
     };
   }
 
-  if (isNewTurnPlayer && !updatedState.isGameOver) {
-    useNotificationStore.getState().show('Your turn');
+  if (!updatedState.isGameOver) {
+    useNotificationStore.getState().show(isNewTurnPlayer ? 'player-turn' : 'opponent-turn');
   }
 
   return updatedState;

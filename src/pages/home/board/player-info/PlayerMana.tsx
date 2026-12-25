@@ -1,6 +1,8 @@
 import cn from "clsx";
 import { Badge } from "@/components/ui/Badge";
+import { useI18n } from "@/i18n/use-i18n";
 import type { TPlayer } from "@/store/game/game.types";
+import "./player-mana.scss";
 
 interface Props {
   currentMana: number;
@@ -9,24 +11,29 @@ interface Props {
 }
 
 export function PlayerMana ({currentMana, maxMana, typePlayer}:Props){
-
+  const { t } = useI18n();
   const isPlayer = typePlayer === 'player';
-  return <div className={cn("flex items-center absolute", {
-    'right-9 bottom-7': isPlayer,
-    'left-8 top-7': !isPlayer,
-  })}>
 
-    <Badge value={currentMana} maxValue={maxMana} color='blue' />
-     <div className="flex items-center ml-2">
-     {new Array(maxMana).fill(null).map((_, index) => (
-
-      <div 
-    key={index}
-    className={cn('w-6 h-6 bg-gradient-to-t from-sky-900 rounded-full mx-1  shadow-inner',
-       index < currentMana ? 'to-sky-400' : 'to-sky-950')}
-     />
-
-     ))}
+  return (
+    <div
+      className={cn("player-mana", {
+        "player-mana--player": isPlayer,
+        "player-mana--opponent": !isPlayer,
+      })}
+      title={`${t("mana")}: ${currentMana}/${maxMana}`}
+      aria-label={`${t("mana")}: ${currentMana}/${maxMana}`}
+    >
+      <Badge value={currentMana} maxValue={maxMana} color="blue" />
+      <div className="player-mana__orbs">
+        {new Array(maxMana).fill(null).map((_, index) => (
+          <span
+            key={index}
+            className={cn("player-mana__orb", {
+              "player-mana__orb--full": index < currentMana,
+            })}
+          />
+        ))}
+      </div>
     </div>
-  </div>
+  );
 }

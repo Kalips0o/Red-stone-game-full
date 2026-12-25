@@ -1,38 +1,56 @@
 import { MAX_HAND_CARDS } from "@/constants/game/core.constants";
+import { getCampaignStage } from "@/constants/game/campaign.constants";
+import { CARDS } from "@/constants/game/cards.constants";
 import { createDeck } from "../../create-deck";
 import { type IGameCard, type IGameStore } from "../../game.types";
 import { initialGameData } from "../initial-data";
 import shuffle from 'lodash/shuffle';
 import { useSelectAttacker } from "../select-attacker";
 import { useAttackedCardStore } from '../attacked-card';
+import { getSelectedHero } from "@/store/hero/hero.store";
 
-// Функция для получения первых карт в руке игрока
 const getFirstCards = (deck: IGameCard[]): IGameCard[] =>
   deck.map((card, index) => ({
     ...card,
-    isOnHand: index < MAX_HAND_CARDS, // Устанавливаем, находится ли карта на руке
-    isTaken: index < MAX_HAND_CARDS, // Устанавливаем, была ли карта взята
+    isOnHand: index < MAX_HAND_CARDS,
+    isTaken: index < MAX_HAND_CARDS,
   }));
 
-// Основная функция для начала игры
-export const startGameAction = (): Partial<IGameStore> => {
-  // Сбрасываем состояния атакующей карты и атакованной карты
+export const startGameAction = (stageId?: number): Partial<IGameStore> => {
   useSelectAttacker.getState().setCardAttackerId(null);
   useAttackedCardStore.getState().setAttackedCardId(null);
 
-  // Создаем и перемешиваем колоды для игрока и противника
+  const stage = getCampaignStage(stageId);
+  const opponentCards =
+    stage.opponentMaxCardMana == null
+      ? CARDS
+      : CARDS.filter((card) => card.mana <= stage.opponentMaxCardMana!);
+
   const playerInitialDeck = shuffle(createDeck('player'));
-  const opponentInitialDeck = shuffle(createDeck('opponent'));
+  const opponentInitialDeck = shuffle(createDeck('opponent', opponentCards));
+  const hero = getSelectedHero();
+  const playerHealth = Math.max(1, stage.playerHealth + hero.healthBonus);
+  const playerMaxMana = Math.max(1, stage.playerMaxMana + hero.manaBonus);
 
   return {
     ...initialGameData,
+    stageId: stage.id,
+    stageTitle: stage.title,
+    opponentName: stage.opponentName,
+    aiDifficulty: stage.aiDifficulty,
     player: {
-      ...initialGameData.player, // Копируем начальные данные игрока
-      deck: getFirstCards(playerInitialDeck), // Устанавливаем начальные карты на руке игрока
+      ...initialGameData.player,
+      health: playerHealth,
+      maxHealth: playerHealth,
+      maxMana: playerMaxMana,
+      deck: getFirstCards(playerInitialDeck),
     },
     opponent: {
-      ...initialGameData.opponent, // Копируем начальные данные противника
-      deck: getFirstCards(opponentInitialDeck), // Устанавливаем начальные карты на руке противника
+      ...initialGameData.opponent,
+      health: stage.opponentHealth,
+      maxHealth: stage.opponentHealth,
+      maxMana: stage.opponentMaxMana,
+      deck: getFirstCards(opponentInitialDeck),
     },
   };
 };

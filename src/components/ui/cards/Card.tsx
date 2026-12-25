@@ -1,6 +1,7 @@
 import React from 'react';
 import type { ICard } from '@/card.types';
 import type { IGameCard } from '@/store/game/game.types';
+import { useI18n } from '@/i18n/use-i18n';
 import './Cards.scss';
 import { motion } from 'framer-motion';
 import cn from 'clsx';
@@ -53,6 +54,11 @@ export const Card: React.FC<CardStatsProps> = ({
   isOnBoard = false,
   isDying = false
 }) => {
+  const { t } = useI18n();
+  const manaHint = mana !== undefined ? `${t('mana')}: ${mana}` : undefined;
+  const attackHint = attack !== undefined ? `${t('attack')}: ${attack}` : undefined;
+  const healthHint = health !== undefined ? `${t('health')}: ${health}` : undefined;
+
   return (
     <motion.div 
       className={cn(
@@ -79,6 +85,8 @@ export const Card: React.FC<CardStatsProps> = ({
           <div 
             className={`mana absolute top-1 ${isInHand ? 'mana-in-hand' : ''}`}
             data-value={mana}
+            title={manaHint}
+            aria-label={manaHint}
           >
             {mana}
           </div>
@@ -87,12 +95,18 @@ export const Card: React.FC<CardStatsProps> = ({
           <div 
             className={`attack absolute bottom-1 ${isInHand ? 'attack-in-hand' : ''}`}
             data-value={attack}
+            title={attackHint}
+            aria-label={attackHint}
           >
             {attack}
           </div>
         )}
         {health !== undefined && (
-          <div className={`health absolute bottom-1 right-1 ${isInHand ? 'health-in-hand' : ''}`}>
+          <div
+            className={`health absolute bottom-1 right-1 ${isInHand ? 'health-in-hand' : ''}`}
+            title={healthHint}
+            aria-label={healthHint}
+          >
             {health}
           </div>
         )}

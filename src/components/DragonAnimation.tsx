@@ -1,27 +1,35 @@
-import { useState, useEffect } from 'react';
-import dragonGif from '/assets/dragon.gif';
+import { useEffect, useState } from 'react'
+import dragonGif from '/assets/dragon.gif'
 
 export const DragonAnimation = () => {
-  const [isVisible, setIsVisible] = useState(false);
+  const [flight, setFlight] = useState(0)
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsVisible(true);
-    }, 70000);
+    const first = window.setTimeout(() => {
+      setFlight(1)
+    }, 4200)
 
-    return () => clearTimeout(timer);
-  }, []);
+    const loop = window.setInterval(() => {
+      setFlight((current) => current + 1)
+    }, 48000)
 
-  if (!isVisible) return null;
+    return () => {
+      window.clearTimeout(first)
+      window.clearInterval(loop)
+    }
+  }, [])
+
+  if (!flight) {
+    return null
+  }
 
   return (
     <div
-      className="fixed top-[21%] left-0 w-[100px] h-[100px] animate-dragon-flight z-2 opacity-90"
+      key={flight}
+      className="dragon-flight"
       style={{
         backgroundImage: `url(${dragonGif})`,
-        backgroundSize: 'contain',
-        backgroundRepeat: 'no-repeat',
       }}
     />
-  );
-};
+  )
+}

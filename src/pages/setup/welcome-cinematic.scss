@@ -1,0 +1,289 @@
+.welcome-screen {
+  position: relative;
+  isolation: isolate;
+  height: 100dvh;
+  overflow: auto;
+  color: #f9edd8;
+  color-scheme: dark;
+  background: #100b10;
+}
+
+.welcome-sky {
+  position: absolute;
+  z-index: -2;
+  inset: 0 0 0 12%;
+  background: url('/assets/start-red-stone.png') 12% center / cover no-repeat;
+  mask-image: linear-gradient(90deg, transparent, #000 22%);
+}
+
+.welcome-screen::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, #100b10 1%, #100b10cc 20%, transparent 47%, #100b1066 70%, #100b10db 100%),
+    linear-gradient(180deg, #100b10b3, transparent 26%, transparent 62%, #100b10 100%);
+}
+
+.welcome-embers {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.welcome-embers span {
+  position: absolute;
+  bottom: -8px;
+  left: var(--x);
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #ffd1a0;
+  box-shadow: 0 0 12px 3px #ff5b3188;
+  animation: welcome-rise var(--duration) var(--delay) linear infinite;
+}
+
+@keyframes welcome-rise {
+  0% { opacity: 0; transform: translate(0, 0); }
+  18%, 72% { opacity: .7; }
+  100% { opacity: 0; transform: translate(7vw, -88vh); }
+}
+
+.welcome-layout {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: clamp(14px, 3vh, 30px);
+  min-height: 100%;
+  width: min(94%, 1500px);
+  margin: 0 auto;
+  padding: clamp(12px, 2.5vh, 26px) 0;
+}
+
+.welcome-bar, .welcome-tools, .welcome-brand,
+.welcome-profile, .welcome-account, .welcome-quiet {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.welcome-bar { justify-content: space-between; }
+
+.welcome-brand {
+  color: #ffe4af;
+  font-family: Forum, Georgia, serif;
+  font-size: .9rem;
+  letter-spacing: .19em;
+}
+
+.welcome-brand svg {
+  width: 22px;
+  color: #ff8877;
+  filter: drop-shadow(0 0 8px #f34740);
+}
+
+.welcome-tool {
+  display: grid;
+  place-items: center;
+  width: 39px;
+  height: 39px;
+  border: 1px solid #e8ba713b;
+  background: #161015dc;
+  border-radius: 50%;
+  color: #f5daa9;
+}
+
+.welcome-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(260px, 27vw, 360px);
+  align-items: center;
+  gap: clamp(30px, 5vw, 90px);
+}
+
+.welcome-hero-copy { padding-left: clamp(0px, 1.6vw, 28px); }
+
+.welcome-eyebrow {
+  margin: 0;
+  color: #eabe83;
+  font-size: .63rem;
+  font-weight: 800;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+
+.welcome-title {
+  margin: .13em 0 .19em;
+  font-family: Forum, Georgia, serif;
+  font-size: clamp(4.5rem, min(9.2vw, 18vh), 9rem);
+  font-weight: 400;
+  line-height: .8;
+  letter-spacing: -.038em;
+  color: #fff0c7;
+  text-shadow: 0 3px 4px #180605, 0 0 40px #d27f3944;
+}
+
+.welcome-title span { display: block; }
+.welcome-title span:last-child {
+  color: #ff8a75;
+  text-shadow: 0 3px 5px #280604, 0 0 38px #cf35216b;
+}
+
+.welcome-lead {
+  max-width: 24rem;
+  margin: 0 0 clamp(14px, 3vh, 28px);
+  color: #f1e0cf;
+  font-size: clamp(.85rem, 1.4vw, 1.08rem);
+  text-wrap: pretty;
+  text-shadow: 0 2px 6px #14070a, 0 0 18px #14070a;
+}
+
+.welcome-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 50px;
+  padding: 9px 18px;
+  border: 1px solid #ffd998;
+  border-radius: 6px;
+  color: #2a110b;
+  background: linear-gradient(135deg, #ffe2a2, #f8b969 57%, #e5844d);
+  box-shadow: 0 0 34px #ff6b3255, inset 0 0 0 3px #ffe4a155, 0 8px 18px #110609b0;
+  font-weight: 900;
+  transition: box-shadow .18s ease, transform .18s ease;
+}
+
+.welcome-play:hover {
+  box-shadow: 0 0 40px #ff85458c, inset 0 0 0 3px #ffe4a155;
+  transform: translateY(-2px);
+}
+
+.welcome-play svg:last-child { margin-left: 8px; }
+.welcome-quiet {
+  width: fit-content;
+  margin-top: 12px;
+  color: #efc8a9;
+  font-size: .75rem;
+}
+
+.welcome-showcase {
+  overflow: hidden;
+  border: 1px solid #d59d655c;
+  border-radius: 12px;
+  background: #100c10f2;
+  box-shadow: 0 18px 50px #0009;
+}
+
+.welcome-showcase-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid #d59d6535;
+}
+
+.welcome-showcase-head span {
+  color: #c5aa97;
+  font-size: .63rem;
+  white-space: nowrap;
+}
+
+.welcome-foil {
+  display: grid;
+  place-items: center;
+  min-height: clamp(125px, 23vh, 220px);
+  background-position: center;
+  background-size: cover;
+}
+
+.welcome-foil img {
+  width: clamp(116px, 23vh, 212px);
+  aspect-ratio: 1;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 12px #000a);
+  animation: welcome-reveal .25s ease both;
+}
+
+@keyframes welcome-reveal {
+  from { opacity: .45; transform: scale(.96); }
+}
+
+.welcome-foe-copy { padding: 0 14px 12px; }
+.welcome-foe-copy h2 {
+  margin: 3px 0;
+  color: #ffe8c8;
+  font-family: Forum, Georgia, serif;
+  font-size: clamp(1.17rem, 2vw, 1.65rem);
+  line-height: 1.05;
+}
+.welcome-foe-copy p {
+  margin: 0;
+  color: #ead4c3;
+  font-size: .71rem;
+  line-height: 1.4;
+}
+.welcome-foe-copy p:first-child {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--foil);
+  font-size: .63rem;
+}
+
+.welcome-roster {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding: 7px;
+  border-top: 1px solid #d59d6535;
+}
+.welcome-roster button {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding: 4px 1px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: #ead6c3;
+  font-size: clamp(.52rem, .95vw, .65rem);
+}
+.welcome-roster button:hover, .welcome-roster button[aria-pressed='true'] {
+  background: #fff1d513;
+  border-color: var(--foil);
+}
+.welcome-roster img { width: clamp(33px, 5vh, 50px); aspect-ratio: 1; object-fit: contain; }
+
+.welcome-footer { border-top: 1px solid #e3b48041; padding-top: 10px; }
+.welcome-footer > .welcome-eyebrow { display: flex; align-items: center; gap: 8px; }
+.welcome-account { gap: clamp(10px, 2vw, 26px); }
+.welcome-account a, .welcome-account button, .welcome-profile { color: #f4dbc3; font-size: .76rem; }
+.welcome-profile { margin-left: auto; margin-right: clamp(5px, 2vw, 28px); line-height: 1.15; gap: 6px; }
+.welcome-profile img { width: 37px; height: 37px; }
+.welcome-profile small { display: block; margin-top: 4px; color: #ddbdab; }
+.welcome-account a:hover, .welcome-account button:hover, .welcome-quiet:hover, .welcome-profile:hover, .welcome-tool:hover { color: #fff3d4; }
+.welcome-screen :focus-visible { outline: 2px solid #ffd89d; outline-offset: 3px; }
+
+@media (max-width: 760px) {
+  .welcome-stage { grid-template-columns: 1fr; gap: 24px; }
+  .welcome-layout { width: min(92%, 540px); gap: 28px; }
+  .welcome-sky { position: fixed; inset: 0; background-position: 19% center; mask-image: none; }
+  .welcome-screen::after { position: fixed; background: linear-gradient(180deg, #140c10c4, #140c1088 40%, #100b10); }
+  .welcome-hero-copy { padding: 0; }
+  .welcome-title { font-size: clamp(3.9rem, 16vw, 6rem); }
+  .welcome-footer { flex-wrap: wrap; }
+  .welcome-profile { margin-right: 0; }
+}
+
+@media (min-width: 761px) and (max-height: 500px) {
+  .welcome-layout { gap: 9px; padding-block: 9px; }
+  .welcome-showcase-head { padding-block: 8px; }
+  .welcome-footer { padding-top: 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-embers { display: none; }
+  .welcome-foil img { animation: none; }
+  .welcome-play { transition: none; }
+}

@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum MatchMode {
+  PVE
+  PVP
+}
+
+enum MatchStatus {
+  IN_PROGRESS
+  FINISHED
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  username     String   @unique
+  passwordHash String
+  level        Int      @default(1)
+  xp           Int      @default(0)
+  wins         Int      @default(0)
+  losses       Int      @default(0)
+  campaignCleared Int   @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  matchesAsPlayerOne Match[] @relation("PlayerOne")
+  matchesAsPlayerTwo Match[] @relation("PlayerTwo")
+}
+
+model Match {
+  id          String      @id @default(uuid())
+  mode        MatchMode
+  status      MatchStatus @default(IN_PROGRESS)
+  playerOneId String
+  playerTwoId String?
+  winnerId    String?
+  stageId     Int?
+  createdAt   DateTime    @default(now())
+  finishedAt  DateTime?
+
+  playerOne User  @relation("PlayerOne", fields: [playerOneId], references: [id])
+  playerTwo User? @relation("PlayerTwo", fields: [playerTwoId], references: [id])
+}

@@ -1,8 +1,9 @@
-import { useGameStore } from "@/store/game/game.store";
+import { useGameSession } from "@/store/game/use-game-session";
 import styles from '@/components/ui/button/Button.module.scss';
 import cn from 'clsx';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
+import { useI18n } from '@/i18n/use-i18n';
 
 interface EndTurnButtonProps {
     isFirstTurn: boolean;
@@ -11,18 +12,19 @@ interface EndTurnButtonProps {
 }
 
 export function EndTurnButton({ isFirstTurn, noPlayableCards, onEndTurn }: EndTurnButtonProps) {
-    const {endTurn, currentTurn, isGameOver, player, opponent} = useGameStore();
+    const {endTurn, currentTurn, isGameOver, player, opponent} = useGameSession();
     const [isHovered, setIsHovered] = useState(false);
+    const { t } = useI18n();
 
     const isOpponentTurn = currentTurn === "opponent";
     const isGameEnded = isGameOver || player.health <= 0 || opponent.health <= 0;
     const isDisabled = isOpponentTurn || isGameEnded || player.health <= 0;
 
     const getButtonText = () => {
-        if (isOpponentTurn) return "Opponent's Turn";
-        if (isGameEnded) return "Game Over";
-        if (player.health <= 0) return "You Lost";
-        return isHovered || (isFirstTurn && noPlayableCards) ? "End Turn" : "Your Turn";
+        if (isOpponentTurn) return t('opponentTurn');
+        if (isGameEnded) return t('gameOver');
+        if (player.health <= 0) return t('youLost');
+        return isHovered || (isFirstTurn && noPlayableCards) ? t('endTurn') : t('yourTurn');
     };
 
     const buttonVariants = {
@@ -49,9 +51,7 @@ export function EndTurnButton({ isFirstTurn, noPlayableCards, onEndTurn }: EndTu
                 [styles.disabled]: isDisabled
             })}
             style={{
-                position: 'absolute',
-                right: '1.7rem',
-                top: '-30px',
+                position: 'relative',
                 zIndex: 10
             }}
             disabled={isDisabled}

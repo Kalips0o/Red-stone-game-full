@@ -1,0 +1,51 @@
+.leave-battle {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(7, 10, 24, 0.72);
+}
+
+.leave-battle__card {
+  width: min(420px, 100%);
+  padding: 24px 22px 20px;
+  border-radius: 20px;
+  border: 1px solid rgba(250, 204, 21, 0.32);
+  background: linear-gradient(180deg, rgba(32, 18, 14, 0.96), rgba(10, 12, 24, 0.98));
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.leave-battle__card .game-heading {
+  font-size: clamp(1.4rem, 4vw, 1.9rem);
+  text-align: left;
+}
+
+.leave-battle__card p {
+  margin: 0;
+  color: #e5e7eb;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.leave-battle__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.leave-battle__actions button {
+  width: 100%;
+  white-space: nowrap;
+}
+
+@media (max-width: 520px) {
+  .leave-battle__actions {
+    grid-template-columns: 1fr;
+  }
+}

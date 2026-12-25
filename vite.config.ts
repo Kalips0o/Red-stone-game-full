@@ -27,22 +27,23 @@ export default defineConfig({
 						type: 'image/png',
 					},
 					{
-						src: '/public/favicons/192x192.jpg',
+						src: '/public/favicons/192x192.png',
 						sizes: '192x192',
-						type: 'image/jpg',
+						type: 'image/png',
 						purpose: 'maskable',
 					},
 					{
-						src: '/public/favicons/512x512.jpg',
+						src: '/public/favicons/512x512.png',
 						sizes: '512x512',
-						type: 'image/jpg',
+						type: 'image/png',
 						purpose: 'maskable',
 					},
 				],
 			},
 			workbox: {
-				globPatterns: ['**/*.{js,css,html,ico,svg,jpg}'],
+				globPatterns: ['**/*.{js,css,html,ico,svg,png}'],
 				maximumFileSizeToCacheInBytes: 2 * 1024 * 1024,
+				navigateFallbackDenylist: [/^\/api/, /^\/socket\.io/],
 			},
 			devOptions: {
 				enabled: true,
@@ -54,4 +55,16 @@ export default defineConfig({
 		alias: [{ find: '@', replacement: path.resolve(__dirname, 'src') }],
 	},
 	assetsInclude: ['**/*.gif'],
+	server: {
+		proxy: {
+			'/api': {
+				target: 'http://localhost:3000',
+				changeOrigin: true,
+			},
+			'/socket.io': {
+				target: 'http://localhost:3000',
+				ws: true,
+			},
+		},
+	},
 })

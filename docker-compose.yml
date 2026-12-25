@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: redstone-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: redstone
+      POSTGRES_PASSWORD: redstone
+      POSTGRES_DB: redstone
+    ports:
+      - "5432:5432"
+    volumes:
+      - redstone_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U redstone -d redstone"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  redstone_pg:

@@ -1,62 +1,60 @@
-import { useState, useEffect, useCallback } from "react";
-import { MAX_MANA } from "@/constants/game/core.constants";
-import { useGameStore } from "../../../store/game/game.store";
+import { useState, useEffect, useCallback, useRef, type CSSProperties } from "react";
+import { useGameSession } from "../../../store/game/use-game-session";
 import { GridBoardCards } from "./board-card/GridBoardCard";
 import { HandCard } from "./hand-card/HandCard";
 import { PlayerInfo } from "./player-info/PlayerInfo";
 import { PlayerMana } from "./player-info/PlayerMana";
-import { AudioPlayer } from "./audio-player/AudioPlayer";
 import { EndTurnButton } from "./EndTurnButton";
+import { OpeningHandButton } from "./OpeningHandButton";
 import { SectionSide } from "./SectionSide";
 import { DragonAnimation } from "@/components/DragonAnimation";
+import { BoardAtmosphere } from "@/components/board/BoardAtmosphere";
 import { Loader } from "@/components/ui/loader/Loader";
-import { AnimatePresence } from "framer-motion"; 
-import { EducationalNotice } from "@/components/ui/notification/EducationalNotice/EducationalNotice";
+import { ExitToMenuButton } from "./ExitToMenuButton";
+import { usePauseStore } from "@/store/pause.store";
+import { getBoardAtmosphere, getBoardBackground } from "@/constants/game/campaign.constants";
+import { useMatchModeStore } from "@/store/match-mode.store";
+import { useI18n } from "@/i18n/use-i18n";
+import { getArena } from "@/constants/game/arena.constants";
+import "./board.scss";
+import "@/components/board/board-atmosphere.scss";
 
 export function GameBoard() {
-  const { player, opponent, playCard, turn } = useGameStore();
-  const [isLoading, setIsLoading] = useState(true);
+  const { player, opponent, playCard, currentTurn, turn, stageId, isGameOver } = useGameSession();
+  const mode = useMatchModeStore((state) => state.mode);
+  const { language, t } = useI18n();
+  const isOnline = mode === "online";
+  const boardBackground = getBoardBackground(stageId, isOnline);
+  const atmosphere = getBoardAtmosphere(stageId, isOnline);
+  const arena = getArena(atmosphere, language);
+  const [loadedBoard, setLoadedBoard] = useState<string>();
   const [showNoCardsMessage, setShowNoCardsMessage] = useState(false);
-  const [messageText, setMessageText] = useState("");
   const [hasPlayedCard, setHasPlayedCard] = useState(false);
   const [hasShownMessage, setHasShownMessage] = useState(false);
+  const [boardHit, setBoardHit] = useState(false);
+  const opponentHealthRef = useRef(opponent.health);
+  const canPlayCard = player.deck.some((card) => card.isOnHand && card.mana <= player.mana);
+  const isPaused = usePauseStore((state) => state.isPaused);
+  const playerHint = showNoCardsMessage && !isGameOver && currentTurn === "player" && !isPaused
+    ? t(hasPlayedCard ? "endYourTurn" : canPlayCard ? "playOrEnd" : "noPlayable")
+    : null;
 
   useEffect(() => {
-    const images = [
-      ...player.deck.map(card => card.imageUrl),
-      ...opponent.deck.map(card => card.imageUrl),
-      '/assets/bg.png',
-    ];
-
-    let loadedImages = 0;
-
-    images.forEach(src => {
-      const img = new Image();
-      img.src = src;
-      img.onload = () => {
-        loadedImages += 1;
-        if (loadedImages === images.length) {
-          setIsLoading(false);
-        }
-      };
-    });
-  }, [player.deck, opponent.deck]);
+    const image = new Image();
+    image.onload = image.onerror = () => setLoadedBoard(boardBackground);
+    image.src = boardBackground;
+    return () => { image.onload = image.onerror = null; };
+  }, [boardBackground]);
 
   useEffect(() => {
-    if (turn === 1 && !hasPlayedCard && !hasShownMessage) {
-      const playableCards = player.deck.filter(card => card.isOnHand && card.mana <= player.mana);
-      setTimeout(() => {
-        if (playableCards.length > 0) {
-          setShowNoCardsMessage(true);
-          setMessageText("You can play a card, or end your turn ");
-        } else {
-          setShowNoCardsMessage(true);
-          setMessageText("No playable cards. End your turn.");
-        }
+    if (turn === 1 && currentTurn === "player" && !isGameOver && !hasPlayedCard && !hasShownMessage) {
+      const timer = window.setTimeout(() => {
+        setShowNoCardsMessage(true);
         setHasShownMessage(true);
-      }, 2000); 
+      }, 2000);
+      return () => window.clearTimeout(timer);
     }
-  }, [turn, player.deck, player.mana, hasPlayedCard, hasShownMessage]);
+  }, [turn, currentTurn, isGameOver, hasPlayedCard, hasShownMessage]);
 
   const handleEndTurn = useCallback(() => {
     setShowNoCardsMessage(false);
@@ -65,25 +63,53 @@ export function GameBoard() {
 
   const handlePlayCard = useCallback((cardId: string) => {
     playCard(cardId);
-    setMessageText("End your turn");
     setHasPlayedCard(true);
   }, [playCard]);
 
-  if (isLoading) {
+  useEffect(() => {
+    if (opponent.health < opponentHealthRef.current) {
+      setBoardHit(true);
+      const timer = window.setTimeout(() => setBoardHit(false), 350);
+      opponentHealthRef.current = opponent.health;
+      return () => window.clearTimeout(timer);
+    }
+    opponentHealthRef.current = opponent.health;
+  }, [opponent.health]);
+
+  const boardStyle = { backgroundImage: `url("${boardBackground}")`, "--arena": arena.accent } as CSSProperties;
+
+  if (loadedBoard !== boardBackground) {
     return (
-      <div className="flex items-center justify-center h-screen w-full bg-image">
+      <div className={`board-theme board-theme--${atmosphere} flex items-center justify-center h-screen w-full overflow-clip`} style={boardStyle}>
+        <BoardAtmosphere theme={atmosphere} />
+        <ExitToMenuButton />
         <Loader />
       </div>
     );
   }
 
   return (
-    <div className="relative h-screen w-full bg-image">
-      <DragonAnimation />
+    <div className={`board-theme board-theme--${atmosphere}${boardHit ? " board-theme--hit" : ""} relative h-screen w-full overflow-clip`} style={boardStyle}>
+      <BoardAtmosphere theme={atmosphere} />
+      {isOnline && <DragonAnimation />}
+      <ExitToMenuButton />
+      {!isOnline && <OpeningHandButton />}
+      <div className="board-arena">
+        <arena.Icon size={18} aria-hidden="true" />
+        <div>
+          <strong>{arena.name}</strong>
+          <span>{t("roundNumber", { count: turn })}</span>
+        </div>
+      </div>
+      <div className="board-stat-legend" aria-label={t("statLegend")}>
+        <span><i className="board-stat-legend__mana" />{t("mana")}</span>
+        <span><i className="board-stat-legend__attack" />{t("attack")}</span>
+        <span><i className="board-stat-legend__health" />{t("health")}</span>
+      </div>
       <SectionSide isPlayer={false}>
         <div>
           <PlayerInfo player={opponent} typePlayer="opponent" />
-          <PlayerMana currentMana={opponent.mana} maxMana={MAX_MANA} typePlayer={"opponent"} />
+          <PlayerMana currentMana={opponent.mana} maxMana={opponent.maxMana} typePlayer={"opponent"} />
           <div className="-top-12 absolute w-full">
             <div className="flex items-center justify-center">
               {opponent.deck
@@ -104,15 +130,14 @@ export function GameBoard() {
         <GridBoardCards deck={opponent.deck} isPlayerSide={false} />
       </SectionSide>
 
-      <div className='absolute left-0 w-full' style={{ top: 'calc(50vh - 1px)' }}>
+      <div className="board-end-turn">
         <EndTurnButton isFirstTurn={turn === 1} noPlayableCards={showNoCardsMessage} onEndTurn={handleEndTurn} />
       </div>
 
       <SectionSide isPlayer>
         <GridBoardCards deck={player.deck} isPlayerSide={true} />
-        <PlayerInfo player={player} typePlayer="player" />
-        <PlayerMana currentMana={player.mana} maxMana={MAX_MANA} typePlayer={"player"} />
-        <AudioPlayer />
+        <PlayerInfo player={player} typePlayer="player" hint={playerHint} />
+        <PlayerMana currentMana={player.mana} maxMana={player.maxMana} typePlayer={"player"} />
         <div className="-bottom-10 absolute w-full">
           <div className="flex items-center justify-center">
             {player.deck
@@ -130,9 +155,6 @@ export function GameBoard() {
               ))}
           </div>
         </div>
-        <AnimatePresence>
-          {showNoCardsMessage && <EducationalNotice text={messageText} />}
-        </AnimatePresence>
       </SectionSide>
     </div>
   );

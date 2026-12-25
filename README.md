@@ -32,15 +32,29 @@
     ```bash
     git clone <URL>
     ```
-2. Navigate to the project directory and install dependencies:
+2. Install frontend and backend dependencies:
     ```bash
-    cd project-folder
-    bun install
+    npm install
+    npm --prefix server install
     ```
-3. Start the project:
+3. Start PostgreSQL:
     ```bash
-    bun run dev
+    docker compose up -d
     ```
+4. Apply database migrations:
+    ```bash
+    cd server
+    copy .env.example .env
+    npx prisma migrate dev
+    ```
+5. Start the API and the client in two terminals:
+    ```bash
+    npm run dev:server
+    npm run dev
+    ```
+6. Open `http://localhost:5173`.
+
+The NestJS API runs on `http://localhost:3000`. Registration, player levels, match history and online PvP are served from this backend.
 
 ### Additional Notes
 - Replace `plugin:@typescript-eslint/recommended` with `plugin:@typescript-eslint/recommended-type-checked` or `plugin:@typescript-eslint/strict-type-checked`.

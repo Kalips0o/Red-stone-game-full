@@ -1,0 +1,63 @@
+.player-mana {
+  position: absolute;
+  z-index: 24;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.player-mana--player {
+  right: 1.7rem;
+  bottom: 1.55rem;
+}
+
+.player-mana--opponent {
+  left: 1.4rem;
+  top: 1.15rem;
+}
+
+.player-mana__orbs {
+  display: flex;
+  align-items: center;
+}
+
+.player-mana__orb {
+  width: 1.35rem;
+  height: 1.35rem;
+  margin: 0 0.18rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #1e3a5f, #082033 72%);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+
+.player-mana__orb--full {
+  background: radial-gradient(circle at 35% 30%, #7dd3fc, #0369a1 70%);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.28),
+    0 0 8px rgba(56, 189, 248, 0.35);
+}
+
+@media (max-width: 992px) {
+  .player-mana--player {
+    right: 0.8rem;
+    bottom: 0.8rem;
+  }
+
+  .player-mana--opponent {
+    left: 0.8rem;
+    top: 0.7rem;
+  }
+
+  .player-mana__orb {
+    width: 1.05rem;
+    height: 1.05rem;
+    margin: 0 0.12rem;
+  }
+}
+
+@media (max-width: 576px) {
+  .player-mana__orb {
+    width: 0.85rem;
+    height: 0.85rem;
+  }
+}

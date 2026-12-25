@@ -1,19 +1,27 @@
 @import 'tailwindcss/base';
 @import 'tailwindcss/components';
 @import 'tailwindcss/utilities';
+@import './styles/rooms.scss';
 
 @layer base {
+	html,
+	body,
+	#root {
+		height: 100%;
+	}
+
 	body {
 	  color: white;
 		margin: 0;
 		min-width: 320px;
 		min-height: 100vh;
+		min-height: 100dvh;
 		overflow: hidden;
 	}
 }
 
 :root {
-	font-family: Cinzel, system-ui, Avenir, Helvetica, Arial, sans-serif;
+	font-family: Manrope, system-ui, Avenir, Helvetica, Arial, sans-serif;
 	line-height: 1.56;
 	font-size: 18px;
 	font-weight: 400;
@@ -41,6 +49,7 @@ a:hover {
 }
 
 h1 {
+	font-family: Forum, Cinzel, serif;
 	font-size: 3.2em;
 	line-height: 1.1;
 }
@@ -125,8 +134,4 @@ h1 {
   100% {
     transform: translate(110vw, 80px) scale(2);
   }
-}
-
-.animate-dragon-flight {
-  animation: dragonFlight 45s ease-in-out forwards;
 }
