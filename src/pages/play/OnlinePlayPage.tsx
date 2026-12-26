@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/button/Button'
 import { Heading } from '@/components/ui/heading/Heading'
 import { GameBoard } from '@/pages/home/board/GameBoard'
@@ -9,12 +9,18 @@ import { RESULT_PORTRAIT_MS } from '@/constants/game/campaign.constants'
 import { useNotificationStore } from '@/store/notiffication/notification.store'
 import { usePauseStore } from '@/store/pause.store'
 import { useOnlineStore } from '@/store/online/online.store'
+import { useFriendStore } from '@/store/friend/friend.store'
+import { useHeroStore } from '@/store/hero/hero.store'
 import { useI18n } from '@/i18n/use-i18n'
 import { useState } from 'react'
 import '../auth/auth.scss'
 
 export function OnlinePlayPage() {
   const navigate = useNavigate()
+  const location = useLocation()
+  const isFriendsParty = new URLSearchParams(location.search).get('party') === 'friends'
+  const friendId = useFriendStore((state) => state.friendId)
+  const heroId = useHeroStore((state) => state.heroId)
   const { user, applyReward } = useAuthStore()
   const setMode = useMatchModeStore((state) => state.setMode)
   const {
@@ -44,15 +50,23 @@ export function OnlinePlayPage() {
   useEffect(() => {
     setMode('online')
     if (!user) {
-      navigate('/login')
+      navigate('/login', { state: { from: isFriendsParty ? '/invite' : '/online' } })
+      return
+    }
+    if (isFriendsParty && !friendId) {
+      navigate('/invite')
+      return
+    }
+    if (!isFriendsParty && !heroId) {
+      navigate('/setup/hero', { state: { from: '/online' } })
       return
     }
     connect()
     if (!joinedRef.current) {
       joinedRef.current = true
-      joinQueue()
+      joinQueue(isFriendsParty ? friendId : heroId)
     }
-  }, [connect, joinQueue, navigate, setMode, user])
+  }, [connect, friendId, heroId, isFriendsParty, joinQueue, navigate, setMode, user])
 
   useEffect(() => {
     return () => {
@@ -98,7 +112,7 @@ export function OnlinePlayPage() {
             variant="secondary"
             onClick={() => {
               leaveQueue()
-              navigate('/lobby')
+              navigate(isFriendsParty ? '/invite' : '/lobby')
             }}
           >
             {t('cancel')}
@@ -129,8 +143,8 @@ export function OnlinePlayPage() {
                 {reward.leveledUp ? ` · ${t('levelUp')}` : ''}
               </p>
             )}
-            <Button onClick={() => navigate('/lobby')}>
-              {t('backToLobby')}
+            <Button onClick={() => navigate(isFriendsParty ? '/invite' : '/lobby')}>
+              {isFriendsParty ? t('back') : t('backToLobby')}
             </Button>
           </div>
         </div>

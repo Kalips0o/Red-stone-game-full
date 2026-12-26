@@ -68,7 +68,12 @@ export function PlayerInfo({ player, typePlayer, hint }: Props) {
   }, [isShaking, lastHealth]);
 
   const getAvatar = (mood: HeroMood) => {
-    if (isPlayer) return getPlayerAvatar(mood, heroId);
+    if (isPlayer) {
+      if (mode === 'online' && onlineView?.you.heroId) {
+        return getHeroAvatar(onlineView.you.heroId, mood);
+      }
+      return getPlayerAvatar(mood, heroId);
+    }
     if (mode !== 'online') return getOpponentAvatar(stageId, false, mood);
     if (onlineHeroId) return getHeroAvatar(onlineHeroId, mood);
     if (onlineOpponentId) return getFriendAvatarForOpponent(onlineOpponentId, mood);
@@ -127,7 +132,7 @@ export function PlayerInfo({ player, typePlayer, hint }: Props) {
       {!isPlayer && <OpponentTaunt />}
       {isPlayer && (
         <AnimatePresence>
-          {hint ? <EducationalNotice text={hint} /> : null}
+          {hint ? <EducationalNotice key="player-hint" text={hint} /> : null}
         </AnimatePresence>
       )}
       <div

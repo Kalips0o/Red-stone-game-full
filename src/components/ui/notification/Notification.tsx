@@ -33,14 +33,16 @@ export function Notification() {
 	const isOpponentTurn = currentMessage === 'opponent-turn'
 	const bannerSrc =
 		currentType === 'win'
-			? '/assets/win-banner.png'
+			? '/assets/win-banner.png?v=3'
 			: currentType === 'lose'
-				? '/assets/lose-banner.png'
-				: currentType === 'info' && isOpponentTurn
-					? '/assets/turn-opponent.png'
-					: currentType === 'info'
-						? '/assets/turn-player.png'
-						: null
+				? '/assets/lose-banner.png?v=3'
+				: currentType === 'draw'
+					? '/assets/draw-banner.png?v=3'
+					: currentType === 'info' && isOpponentTurn
+						? '/assets/turn-opponent.png'
+						: currentType === 'info'
+							? '/assets/turn-player.png'
+							: null
 
 	const showNotice = isVisible && onBattleScreen && !(isPaused && currentType === 'info')
 

@@ -16,7 +16,7 @@ interface OnlineStore extends IGameStore {
   opponentName: string
   connect: () => void
   disconnect: () => void
-  joinQueue: () => void
+  joinQueue: (characterId?: string | null) => void
   leaveQueue: () => void
   surrender: () => void
 }
@@ -174,12 +174,14 @@ export const useOnlineStore = create<OnlineStore>((set, get) => ({
     })
   },
 
-  joinQueue: () => {
+  joinQueue: (characterId) => {
     if (get().view && !get().isGameOver) {
       return
     }
     get().connect()
-    get().socket?.emit('queue:join', { heroId: useHeroStore.getState().heroId ?? 'astra' })
+    get().socket?.emit('queue:join', {
+      heroId: characterId ?? useHeroStore.getState().heroId ?? 'astra',
+    })
     set({
       queueStatus: 'waiting',
       reward: null,

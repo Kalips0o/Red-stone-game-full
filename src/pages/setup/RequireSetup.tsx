@@ -2,7 +2,13 @@ import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { useOnboarding } from './use-onboarding'
 
-export function RequireSetup({ children }: { children: ReactNode }) {
+export function RequireSetup({
+  children,
+  requireHero = true,
+}: {
+  children: ReactNode
+  requireHero?: boolean
+}) {
   const location = useLocation()
   const { needsName, needsHero } = useOnboarding()
 
@@ -10,7 +16,7 @@ export function RequireSetup({ children }: { children: ReactNode }) {
     return <Navigate to="/setup/name" replace state={{ from: location.pathname }} />
   }
 
-  if (needsHero) {
+  if (requireHero && needsHero) {
     return <Navigate to="/setup/hero" replace state={{ from: location.pathname }} />
   }
 

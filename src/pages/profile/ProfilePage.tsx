@@ -57,6 +57,11 @@ export function ProfilePage() {
         <p className="profile-meta">
           {user.wins} {t('win').toLowerCase()} · {user.losses} {t('loss').toLowerCase()}
         </p>
+        <div className="profile-actions">
+          <Link to="/lobby">
+            <Button>{t('backToLobby')}</Button>
+          </Link>
+        </div>
         <Heading>{t('history')}</Heading>
         <div className="match-history">
           {history.length === 0 && <p className="profile-meta">{t('noMatches')}</p>}
@@ -98,11 +103,6 @@ export function ProfilePage() {
               </article>
             )
           })}
-        </div>
-        <div className="profile-actions">
-          <Link to="/lobby">
-            <Button>{t('backToLobby')}</Button>
-          </Link>
         </div>
       </div>
     </div>

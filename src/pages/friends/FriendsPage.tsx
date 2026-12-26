@@ -16,7 +16,7 @@ export function FriendsPage() {
   const setMode = useMatchModeStore((state) => state.setMode)
   const { t } = useI18n()
   const [copied, setCopied] = useState(false)
-  const inviteLink = useMemo(() => `${window.location.origin}/online`, [])
+  const inviteLink = useMemo(() => `${window.location.origin}/invite`, [])
 
   const copyInvite = async () => {
     try {

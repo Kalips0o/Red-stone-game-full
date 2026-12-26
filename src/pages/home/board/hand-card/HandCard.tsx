@@ -90,7 +90,7 @@ export function HandCard({
         isInHand={true}
         isHovered={isHovered}
       />
-      {isHovered && !isHided && <AbilityNote card={card} />}
+      {isHovered && !isHided && !isOpponent && <AbilityNote card={card} />}
     </motion.button>
   );
 }

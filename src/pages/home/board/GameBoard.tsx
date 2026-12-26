@@ -23,6 +23,8 @@ import { getArena } from "@/constants/game/arena.constants";
 import "./board.scss";
 import "@/components/board/board-atmosphere.scss";
 
+const IDLE_HINT_MS = 5000;
+
 export function GameBoard() {
   const { player, opponent, playCard, currentTurn, turn, stageId, isGameOver } = useGameSession();
   const mode = useMatchModeStore((state) => state.mode);
@@ -32,22 +34,34 @@ export function GameBoard() {
   const atmosphere = getBoardAtmosphere(stageId, isOnline);
   const arena = getArena(atmosphere, language);
   const [loadedBoard, setLoadedBoard] = useState<string>();
-  const [showNoCardsMessage, setShowNoCardsMessage] = useState(false);
-  const [hasPlayedCard, setHasPlayedCard] = useState(false);
-  const [hasShownMessage, setHasShownMessage] = useState(false);
+  const [idleReadyKey, setIdleReadyKey] = useState<string | null>(null);
   const [boardHit, setBoardHit] = useState(false);
   const opponentHealthRef = useRef(opponent.health);
   const canPlayCard = player.deck.some((card) => card.isOnHand && card.mana <= player.mana);
   const isPaused = usePauseStore((state) => state.isPaused);
   const cardAttackerId = useSelectAttacker((state) => state.cardAttackerId);
   const isPlayerActing = !isGameOver && currentTurn === "player" && !isPaused;
-  const isBoardFull = boardOf(player.deck).length >= MAX_BOARD_CARDS;
+  const playerBoardCount = boardOf(player.deck).length;
+  const playerHandCount = player.deck.filter((card) => card.isOnHand).length;
+  const opponentBoardCount = boardOf(opponent.deck).length;
+  const isBoardFull = playerBoardCount >= MAX_BOARD_CARDS;
+  const hasPlayedCard = boardOf(player.deck).some((card) => card.isPlayedThisTurn);
+  const idleActionKey = [
+    isPlayerActing,
+    turn,
+    player.mana,
+    playerHandCount,
+    playerBoardCount,
+    opponent.health,
+    opponentBoardCount,
+    cardAttackerId ?? "",
+  ].join(":");
+  const isIdleHint = isPlayerActing && idleReadyKey === idleActionKey;
 
   const getPlayerHint = () => {
-    if (!isPlayerActing) return null;
+    if (!isIdleHint) return null;
     if (cardAttackerId && tauntsOf(opponent.deck).length > 0) return t("tauntBlocks");
     if (isBoardFull && canPlayCard) return t("boardFull");
-    if (!showNoCardsMessage) return null;
     return t(hasPlayedCard ? "endYourTurn" : canPlayCard ? "playOrEnd" : "noPlayable");
   };
   const playerHint = getPlayerHint();
@@ -60,23 +74,18 @@ export function GameBoard() {
   }, [boardBackground]);
 
   useEffect(() => {
-    if (turn === 1 && currentTurn === "player" && !isGameOver && !hasPlayedCard && !hasShownMessage) {
-      const timer = window.setTimeout(() => {
-        setShowNoCardsMessage(true);
-        setHasShownMessage(true);
-      }, 2000);
-      return () => window.clearTimeout(timer);
-    }
-  }, [turn, currentTurn, isGameOver, hasPlayedCard, hasShownMessage]);
+    setIdleReadyKey(null);
+    if (!isPlayerActing) return undefined;
+    const timer = window.setTimeout(() => setIdleReadyKey(idleActionKey), IDLE_HINT_MS);
+    return () => window.clearTimeout(timer);
+  }, [idleActionKey, isPlayerActing]);
 
   const handleEndTurn = useCallback(() => {
-    setShowNoCardsMessage(false);
-    setHasPlayedCard(false);
+    setIdleReadyKey(null);
   }, []);
 
   const handlePlayCard = useCallback((cardId: string) => {
     playCard(cardId);
-    setHasPlayedCard(true);
   }, [playCard]);
 
   useEffect(() => {
@@ -145,7 +154,7 @@ export function GameBoard() {
       </SectionSide>
 
       <div className="board-end-turn">
-        <EndTurnButton isFirstTurn={turn === 1} noPlayableCards={showNoCardsMessage} onEndTurn={handleEndTurn} />
+        <EndTurnButton isFirstTurn={turn === 1} noPlayableCards={isIdleHint} onEndTurn={handleEndTurn} />
       </div>
 
       <SectionSide isPlayer>

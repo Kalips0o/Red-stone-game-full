@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/button/Button'
 import { Heading } from '@/components/ui/heading/Heading'
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher'
@@ -14,6 +14,8 @@ interface Props {
 
 export function AuthForm({ mode }: Props) {
   const navigate = useNavigate()
+  const location = useLocation()
+  const from = (location.state as { from?: string } | null)?.from
   const { login, register } = useAuthStore()
   const heroId = useHeroStore((state) => state.heroId)
   const { t } = useI18n()
@@ -33,6 +35,10 @@ export function AuthForm({ mode }: Props) {
         await login(email, password)
       } else {
         await register(email, username, password)
+      }
+      if (from === '/invite') {
+        navigate('/invite')
+        return
       }
       navigate(heroId ? '/lobby' : '/setup/hero')
     } catch (err) {
@@ -61,10 +67,10 @@ export function AuthForm({ mode }: Props) {
 
         <form className="auth-card" onSubmit={onSubmit}>
           <div className="auth-tabs">
-            <Link className={mode === 'login' ? 'active' : ''} to="/login">
+            <Link className={mode === 'login' ? 'active' : ''} to="/login" state={location.state}>
               {t('loginTab')}
             </Link>
-            <Link className={mode === 'register' ? 'active' : ''} to="/register">
+            <Link className={mode === 'register' ? 'active' : ''} to="/register" state={location.state}>
               {t('register')}
             </Link>
           </div>
@@ -108,11 +114,11 @@ export function AuthForm({ mode }: Props) {
           <p className="auth-switch">
             {mode === 'login' ? (
               <>
-                {t('noAccount')} <Link to="/register">{t('signUp')}</Link>
+                {t('noAccount')} <Link to="/register" state={location.state}>{t('signUp')}</Link>
               </>
             ) : (
               <>
-                {t('hasAccount')} <Link to="/login">{t('login')}</Link>
+                {t('hasAccount')} <Link to="/login" state={location.state}>{t('login')}</Link>
               </>
             )}
           </p>

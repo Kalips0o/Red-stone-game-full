@@ -1,7 +1,9 @@
 import React, { useEffect, useRef } from 'react';
 import useSound from 'use-sound';
 import { getCharacter } from '@/constants/game/characters.constants';
+import { getFriend, isFriendId } from '@/constants/game/friends.constants';
 import { useHeroStore } from '@/store/hero/hero.store';
+import { useOnlineStore } from '@/store/online/online.store';
 import { useSettingsStore } from '@/store/settings/settings.store';
 import { useSoundStore } from '../store/game/actions/hero-attack';
 
@@ -38,8 +40,11 @@ export const SoundEffects: React.FC = () => {
     const initializeAudio = () => {
       useSoundStore.setState({
         playPlayerScream: () => {
-          const hero = getCharacter(useHeroStore.getState().heroId);
-          if (hero.gender === 'male') {
+          const onlineHeroId = useOnlineStore.getState().view?.you.heroId;
+          const gender = isFriendId(onlineHeroId)
+            ? getFriend(onlineHeroId).gender
+            : getCharacter(useHeroStore.getState().heroId).gender;
+          if (gender === 'male') {
             playIfEnabled(() => playMaleHit());
             return;
           }

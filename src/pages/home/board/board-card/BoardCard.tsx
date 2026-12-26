@@ -138,7 +138,7 @@ export function BoardCard({ card, isPlayerSide }: Props) {
       />
       {card.hasWard && <span className="card-ward" aria-hidden="true" />}
       {card.isFrozen && <span className="card-frost" aria-hidden="true"><Snowflake /></span>}
-      {isHovered && canEnlarge && <AbilityNote card={card} isBelow={!isPlayerSide} />}
+      {isHovered && canEnlarge && isPlayerSide && <AbilityNote card={card} />}
       <DamageList id={card.id} />
     </motion.div>
   );

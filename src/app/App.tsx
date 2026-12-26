@@ -12,12 +12,23 @@ import { ProfilePage } from '@/pages/profile/ProfilePage'
 import { SettingsPage } from '@/pages/settings/SettingsPage'
 import { RulesPage } from '@/pages/rules/RulesPage'
 import { FriendsPage } from '@/pages/friends/FriendsPage'
+import { InvitePage } from '@/pages/friends/InvitePage'
 import { HeroSelectPage } from '@/pages/setup/HeroSelectPage'
 import { NamePage } from '@/pages/setup/NamePage'
 import { RequireSetup } from '@/pages/setup/RequireSetup'
 import { WelcomePage } from '@/pages/setup/WelcomePage'
 import { useAuthStore } from '@/store/auth/auth.store'
 import { BackgroundMusic } from '@/components/BackgroundMusic'
+
+function OnlineRoute() {
+  const location = useLocation()
+  const isFriendsParty = new URLSearchParams(location.search).get('party') === 'friends'
+  return (
+    <RequireSetup requireHero={!isFriendsParty}>
+      <OnlinePlayPage />
+    </RequireSetup>
+  )
+}
 
 function HallAmbience() {
   const location = useLocation()
@@ -94,6 +105,14 @@ export function App() {
           }
         />
         <Route
+          path="/invite"
+          element={
+            <RequireSetup requireHero={false}>
+              <InvitePage />
+            </RequireSetup>
+          }
+        />
+        <Route
           path="/campaign"
           element={
             <RequireSetup>
@@ -117,14 +136,7 @@ export function App() {
             </RequireSetup>
           }
         />
-        <Route
-          path="/online"
-          element={
-            <RequireSetup>
-              <OnlinePlayPage />
-            </RequireSetup>
-          }
-        />
+        <Route path="/online" element={<OnlineRoute />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>
