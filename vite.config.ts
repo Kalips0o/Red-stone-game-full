@@ -17,23 +17,23 @@ export default defineConfig({
 				theme_color: '#123c64',
 				icons: [
 					{
-						src: '/public/favicons/192x192.png',
+						src: '/favicons/192x192.png',
 						sizes: '192x192',
 						type: 'image/png',
 					},
 					{
-						src: '/public/favicons/512x512.png',
+						src: '/favicons/512x512.png',
 						sizes: '512x512',
 						type: 'image/png',
 					},
 					{
-						src: '/public/favicons/192x192.png',
+						src: '/favicons/192x192.png',
 						sizes: '192x192',
 						type: 'image/png',
 						purpose: 'maskable',
 					},
 					{
-						src: '/public/favicons/512x512.png',
+						src: '/favicons/512x512.png',
 						sizes: '512x512',
 						type: 'image/png',
 						purpose: 'maskable',
@@ -50,7 +50,7 @@ export default defineConfig({
 			devOptions: {
 				enabled: true,
 			},
-			exclude: [/bg-.*\.png$/, /start-img-.*\.png$/],
+			exclude: [/bg-.*\.png$/],
 		}),
 	],
 	resolve: {

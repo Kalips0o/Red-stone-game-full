@@ -1,11 +1,10 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Notification } from '@/components/ui/notification/Notification'
 import { RoomAmbience } from '@/components/RoomAmbience'
 import SmallScreenWarning from '@/components/SmallScreenWarning'
 import { AuthForm } from '@/pages/auth/AuthForm'
 import { LobbyPage } from '@/pages/lobby/LobbyPage'
-import { Home } from '@/pages/home'
 import { CampaignPage } from '@/pages/campaign/CampaignPage'
 import { OnlinePlayPage } from '@/pages/play/OnlinePlayPage'
 import { PvePlayPage } from '@/pages/play/PvePlayPage'
@@ -19,11 +18,10 @@ import { RequireSetup } from '@/pages/setup/RequireSetup'
 import { WelcomePage } from '@/pages/setup/WelcomePage'
 import { useAuthStore } from '@/store/auth/auth.store'
 import { BackgroundMusic } from '@/components/BackgroundMusic'
-import { useState } from 'react'
 
 function HallAmbience() {
   const location = useLocation()
-  const isBattle = location.pathname.startsWith('/play') || location.pathname === '/online' || location.pathname === '/legacy'
+  const isBattle = location.pathname.startsWith('/play') || location.pathname === '/online'
   if (isBattle || location.pathname === '/') {
     return null
   }
@@ -50,7 +48,7 @@ export function App() {
     return () => window.removeEventListener('resize', checkScreenSize)
   }, [])
 
-  if (isSmallScreen && (/^\/play(?:\/|$)/.test(pathname) || pathname === '/online' || pathname === '/legacy')) {
+  if (isSmallScreen && (/^\/play(?:\/|$)/.test(pathname) || pathname === '/online')) {
     return <SmallScreenWarning />
   }
 
@@ -127,7 +125,6 @@ export function App() {
             </RequireSetup>
           }
         />
-        <Route path="/legacy" element={<Home />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>

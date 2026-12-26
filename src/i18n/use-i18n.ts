@@ -6,7 +6,3 @@ export function useI18n() {
   const t = (key: MessageKey, vars?: Record<string, string | number>) => translate(language, key, vars)
   return { language, t }
 }
-
-export function tNow(key: MessageKey, vars?: Record<string, string | number>) {
-  return translate(useSettingsStore.getState().language, key, vars)
-}

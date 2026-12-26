@@ -124,7 +124,12 @@ const useGameStore = create<PveGameStore>((set) => ({
     },
 
     useHeroPower: () => {
-        set((state) => applyHeroPower(state));
+        set((state) => {
+            if (!canAct(state)) {
+                return state;
+            }
+            return applyHeroPower(state);
+        });
     },
 
     isGameOver: false,

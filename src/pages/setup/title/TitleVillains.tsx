@@ -23,7 +23,8 @@ const FIRST_SPEAKERS = [7, 5, 1, 8, 9, 2, 6, 3, 4]
 
 const portraitOf = (avatarUrl: string, isLaughing: boolean) => {
   const name = /opponent-(\w+)\.png/.exec(avatarUrl)?.[1]
-  return `/assets/title/villain-${name}${isLaughing ? '-win' : ''}.png`
+  const version = name === 'pm' ? '?v=16' : ''
+  return `/assets/title/villain-${name}${isLaughing ? '-win' : ''}.png${version}`
 }
 
 export function TitleVillains() {

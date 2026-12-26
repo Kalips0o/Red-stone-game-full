@@ -18,7 +18,7 @@ const SmallScreenWarning = () => {
         </div>
         <Heading>{t('screenTooSmall')}</Heading>
         <p className="small-screen-lead">{t('screenTooSmallHint')}</p>
-        <img src="/assets/small-screen.png" alt="" className="small-screen-art" />
+        <img src="/assets/small-screen.png?v=2" alt="" className="small-screen-art" />
         <Button onClick={() => navigate('/lobby')}>{t('toLobby')}</Button>
       </div>
     </div>

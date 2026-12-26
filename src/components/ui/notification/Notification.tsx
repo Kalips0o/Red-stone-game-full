@@ -13,7 +13,7 @@ export function Notification() {
 	const { t } = useI18n()
 	const { pathname } = useLocation()
 	const isPaused = usePauseStore((state) => state.isPaused)
-	const onBattleScreen = pathname.startsWith('/play') || pathname === '/online' || pathname === '/legacy'
+	const onBattleScreen = pathname.startsWith('/play') || pathname === '/online'
 	const [isVisible, setIsVisible] = useState(false)
 	const [currentMessage, setCurrentMessage] = useState('')
 	const [currentType, setCurrentType] = useState<'win' | 'lose' | 'draw' | 'info'>('info')

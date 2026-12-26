@@ -81,6 +81,11 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
       return
     }
 
+    const live = this.gameService.getLiveMatch(matchId)
+    if (live && live.sockets[user.sub] !== client.id) {
+      return
+    }
+
     const timer = setTimeout(() => {
       void this.finishByDisconnect(user.sub, matchId)
     }, 20000)

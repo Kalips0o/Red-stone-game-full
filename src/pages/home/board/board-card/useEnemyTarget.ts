@@ -8,7 +8,6 @@ export function useEnemyTarget() {
   
   const handleSelectTarget = (targetId: string, isHero = false) => {
     if (!cardAttackerId) {
-      console.log('Нет выбранной атакующей карты.');
       return;
     }
     if (currentTurn !== "player") {

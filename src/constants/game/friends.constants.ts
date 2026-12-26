@@ -1,10 +1,12 @@
 import type { HeroMood } from './campaign.constants'
 
-export type FriendId = 'mage' | 'rogue' | 'smith' | 'ranger'
+export type FriendId = 'mage' | 'rogue' | 'smith' | 'margo'
+export type FriendGender = 'female' | 'male'
 
 export interface FriendCharacter {
   id: FriendId
-  nameKey: 'friendMage' | 'friendRogue' | 'friendSmith' | 'friendRanger'
+  nameKey: 'friendMage' | 'friendRogue' | 'friendSmith' | 'friendMargo'
+  gender: FriendGender
   ready: boolean
   avatarUrl: string
   avatarWinUrl: string
@@ -15,6 +17,7 @@ export const FRIEND_CHARACTERS: FriendCharacter[] = [
   {
     id: 'mage',
     nameKey: 'friendMage',
+    gender: 'female',
     ready: true,
     avatarUrl: '/assets/friends/friend-mage.png',
     avatarWinUrl: '/assets/friends/friend-mage-win.png',
@@ -23,6 +26,7 @@ export const FRIEND_CHARACTERS: FriendCharacter[] = [
   {
     id: 'rogue',
     nameKey: 'friendRogue',
+    gender: 'male',
     ready: false,
     avatarUrl: '/assets/friends/friend-rogue.png',
     avatarWinUrl: '/assets/friends/friend-rogue-win.png',
@@ -31,18 +35,20 @@ export const FRIEND_CHARACTERS: FriendCharacter[] = [
   {
     id: 'smith',
     nameKey: 'friendSmith',
+    gender: 'male',
     ready: true,
     avatarUrl: '/assets/friends/friend-smith.png',
     avatarWinUrl: '/assets/friends/friend-smith-win.png',
     avatarLoseUrl: '/assets/friends/friend-smith-lose.png',
   },
   {
-    id: 'ranger',
-    nameKey: 'friendRanger',
+    id: 'margo',
+    nameKey: 'friendMargo',
+    gender: 'female',
     ready: false,
-    avatarUrl: '/assets/friends/friend-ranger.png',
-    avatarWinUrl: '/assets/friends/friend-ranger-win.png',
-    avatarLoseUrl: '/assets/friends/friend-ranger-lose.png',
+    avatarUrl: '/assets/friends/friend-margo.png?v=2',
+    avatarWinUrl: '/assets/friends/friend-margo-win.png?v=2',
+    avatarLoseUrl: '/assets/friends/friend-margo-lose.png?v=2',
   },
 ]
 

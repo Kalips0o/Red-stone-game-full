@@ -53,7 +53,7 @@ export function FriendsPage() {
             <article key={friend.id} className="friend-card">
               <img src={friend.avatarUrl} alt={t(friend.nameKey)} />
               <strong>{t(friend.nameKey)}</strong>
-              <span>{friend.ready ? t('friendReady') : t('friendWaiting')}</span>
+              <span>{friend.ready ? t(friend.gender === 'female' ? 'friendReadyFemale' : 'friendReady') : t('friendWaiting')}</span>
             </article>
           ))}
         </div>

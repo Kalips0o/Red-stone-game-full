@@ -74,7 +74,7 @@ export function HandCard({
             }
           : initialAnimation
       }
-      transition={{ type: 'just', stiffness: 230, damping: 32 }}
+      transition={{ type: 'spring', stiffness: 230, damping: 32 }}
     >
       {isDisabledButton && (
         <div className='absolute top-0 left-0 w-full h-full bg-black/60 z-[1] rounded-lg' />
