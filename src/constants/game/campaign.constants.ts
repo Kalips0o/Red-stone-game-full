@@ -184,6 +184,24 @@ export const CAMPAIGN_STAGES: CampaignStage[] = [
     aiDifficulty: 'expert',
     opponentMaxCardMana: null,
   },
+  {
+    id: 10,
+    title: 'Director',
+    role: 'Релиз',
+    opponentName: 'Хряк Борзой',
+    avatarUrl: '/assets/opponents/opponent-boss.png?v=4',
+    avatarLoseUrl: '/assets/opponents/opponent-boss-lose.png?v=4',
+    avatarWinUrl: '/assets/opponents/opponent-boss-win.png?v=4',
+    boardBackground: '/assets/boards/boss.png?v=5',
+    atmosphere: 'trough',
+    description: 'Огромный борзый кабан, директор Красного Камня. Сидит выше всех рангов, подписывает чужие релизы своим рылом и считает спринт кормушкой. Самый злой за столом: шутит так, будто прод уже его, и бьёт так, будто ты ему должен.',
+    opponentHealth: 46,
+    opponentMaxMana: 8,
+    playerHealth: 25,
+    playerMaxMana: 6,
+    aiDifficulty: 'expert',
+    opponentMaxCardMana: null,
+  },
 ]
 
 export const TRAINING_STAGE: CampaignStage = {
@@ -265,6 +283,7 @@ const CARD_BACKS: Record<number, string> = {
   7: '/assets/cards/backs/lead.png',
   8: '/assets/cards/backs/architect.png',
   9: '/assets/cards/backs/support.png',
+  10: '/assets/cards/backs/boss.png?v=2',
 }
 
 export function getCardBack(stageId?: number, isOnline = false) {

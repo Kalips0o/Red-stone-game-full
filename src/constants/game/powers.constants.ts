@@ -14,6 +14,7 @@ export type OpponentPowerId =
   | 'lead'
   | 'architect'
   | 'support'
+  | 'boss'
 
 export interface BattlePower {
   id: string
@@ -124,6 +125,13 @@ export const OPPONENT_POWERS: Record<number, BattlePower> = {
     nameEn: 'Close the Ticket',
     hint: 'Бьёт героя на 2 и зевает.',
     hintEn: 'Deals 2 to the hero and yawns.',
+  },
+  10: {
+    id: 'boss',
+    name: 'Хотфикс рылом',
+    nameEn: 'Snout Hotfix',
+    hint: 'Бьёт героя на 3 и хрюкает, будто закрыл релиз.',
+    hintEn: 'Deals 3 to the hero and snorts as if the release is closed.',
   },
 }
 

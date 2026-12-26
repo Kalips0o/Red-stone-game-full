@@ -112,6 +112,19 @@ const EFFECTS: Record<number, (sides: Sides) => Sides> = {
       opponent,
     }
   },
+  10: ({ player, opponent }) => {
+    const weakest = boardOf(player.deck).sort(byAttack).pop()
+    if (!weakest) {
+      const { player: hurt } = strikePlayer(player, 3)
+      return { player: hurt, opponent: healOpponent(opponent, 4) }
+    }
+    const { card, dealt } = hitCard(weakest, 99)
+    useDamageStore.getState().addDamage(weakest.id, dealt)
+    return {
+      player: { ...player, deck: replaceCard(player.deck, card) },
+      opponent: healOpponent(opponent, 4),
+    }
+  },
 }
 
 export function shouldRage(state: IGameStore) {

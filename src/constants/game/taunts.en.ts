@@ -340,4 +340,37 @@ export const TAUNTS_EN: Record<number, TauntBank> = {
       'Status: in progress, {name}. Assignee: me. Result: you lost.',
     ],
   },
+  10: {
+    open: [
+      'Sit down, {name}. The sprint is already mine. You are in the backlog, not at the table.',
+      '{name}, empty first turn. Even an intern is not this slow. Wait. You are slower.',
+      '{opponent} already signed the release, {name}. You are still thinking. Funny and sad.',
+    ],
+    empty: [
+      '{name}, empty board. I can close the hero at once. No code review.',
+      'No creatures, {name}? Then the snout goes straight to production. Don’t sulk. It’s a hotfix.',
+      'The field is mine, {name}. Cards in hand are not a defense. They are tech debt.',
+    ],
+    finish: [
+      '{name}, little health left. A little more, and I wipe my snout on your resume.',
+      'A couple more hits, {name}. Then I can snort and forget your name in Jira.',
+      '{name}, you can barely stand. I did not even leave the director’s chair. No need to dirty the hooves.',
+    ],
+    wounded: [
+      'A scratch, {name}. The fat is thick. Your release plan is thin.',
+      'Do not snort with joy yet, {name}. I am still hungry. And angry.',
+      '{name}, wounded I am only meaner. And my jokes get worse. For you.',
+    ],
+    ahead: [
+      '{name}, my row is longer. Your board already looks like fallen production.',
+      'The field is mine, {name}. You were left the edge and a little shame. Eat.',
+      '{name}, my creatures hold the board. Yours did not even get to squeal.',
+    ],
+    idle: [
+      '{name}, you play so slowly I might fire myself out of boredom.',
+      'Weak, {name}. I have seen smarter juniors. At least they did not smile.',
+      '{name}, this is not a duel. This is acceptance. Guess who fails.',
+      'One more turn, {name}. A Friday release forgives nothing. Neither do I.',
+    ],
+  },
 }

@@ -318,7 +318,7 @@
   pointer-events: auto;
 }
 
-.title-villain--active { z-index: 2; }
+.title-villain--active { z-index: 6; }
 
 .title-villain__face {
   position: absolute;
@@ -399,6 +399,26 @@
   border-bottom-right-radius: 2px;
 }
 
+/* Mid seats sit under the logo: Lucky and Deploy talk outwards, not into the title. */
+.title-villain--flank .title-villain__bubble {
+  top: 50%;
+  right: calc(100% + 10px);
+  bottom: auto;
+  left: auto;
+  border-radius: 13px;
+  border-top-right-radius: 2px;
+  transform: translateY(-50%);
+  animation-name: title-bubble-flank;
+}
+
+.title-villain--flank.title-villain--right .title-villain__bubble {
+  right: auto;
+  left: calc(100% + 10px);
+  max-width: 12rem;
+  border-top-right-radius: 13px;
+  border-top-left-radius: 2px;
+}
+
 .title-villain__bubble strong,
 .title-villains__quote strong {
   display: block;
@@ -408,6 +428,11 @@
 
 @keyframes title-bubble {
   from { opacity: 0; transform: translateY(8px) scale(0.92); }
+}
+
+@keyframes title-bubble-flank {
+  from { opacity: 0; transform: translateY(calc(-50% + 8px)) scale(0.92); }
+  to { opacity: 1; transform: translateY(-50%) scale(1); }
 }
 
 /* Hand of cards */
@@ -466,6 +491,19 @@
   .title-villain__bubble { max-width: 10.4rem; font-size: 0.8rem; }
   .title-villain--inner .title-villain__bubble { right: 8%; }
   .title-villain--inner.title-villain--right .title-villain__bubble { left: 8%; }
+  .title-villain--flank .title-villain__bubble {
+    top: calc(100% + 8px);
+    right: auto;
+    left: 0;
+    max-width: 9.2rem;
+    transform: none;
+    animation-name: title-bubble;
+  }
+  .title-villain--flank.title-villain--right .title-villain__bubble {
+    right: 0;
+    left: auto;
+    max-width: 9.2rem;
+  }
 }
 
 /* A phone on its side: only the Stone, the name and the button. */
@@ -493,7 +531,7 @@
     position: relative;
     inset: auto;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 10px;
     width: min(92vw, 460px);
     margin: 30px auto 0;

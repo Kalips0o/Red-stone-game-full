@@ -8,22 +8,23 @@ const TURN_MS = 4500
 
 /** Centre of each portrait in percent of the screen; size in title units (`--u`). */
 const SEATS: Record<number, { x: number; y: number; size: number }> = {
-  1: { x: 7.5, y: 85, size: 20 },
-  2: { x: 92.5, y: 85, size: 20 },
-  3: { x: 22.5, y: 82, size: 23 },
-  4: { x: 91, y: 23, size: 20 },
-  5: { x: 77, y: 27, size: 23 },
-  6: { x: 9, y: 23, size: 20 },
-  7: { x: 12, y: 54, size: 35 },
-  8: { x: 88, y: 54, size: 35 },
-  9: { x: 23, y: 27, size: 23 },
+  1: { x: 10, y: 85, size: 20 },
+  2: { x: 77, y: 72, size: 20 },
+  3: { x: 23, y: 72, size: 20 },
+  4: { x: 90, y: 17, size: 20 },
+  5: { x: 77, y: 33, size: 20 },
+  6: { x: 10, y: 17, size: 20 },
+  7: { x: 10, y: 50, size: 23 },
+  8: { x: 90, y: 50, size: 23 },
+  9: { x: 23, y: 33, size: 20 },
+  10: { x: 90, y: 85, size: 22 },
 }
 
-const FIRST_SPEAKERS = [7, 5, 1, 8, 9, 2, 6, 3, 4]
+const FIRST_SPEAKERS = [10, 7, 5, 1, 8, 9, 2, 6, 3, 4]
 
 const portraitOf = (avatarUrl: string, isLaughing: boolean) => {
   const name = /opponent-(\w+)\.png/.exec(avatarUrl)?.[1]
-  const version = name === 'pm' ? '?v=16' : ''
+  const version = name === 'pm' ? '?v=16' : name === 'boss' ? '?v=4' : ''
   return `/assets/title/villain-${name}${isLaughing ? '-win' : ''}.png${version}`
 }
 
@@ -65,7 +66,8 @@ export function TitleVillains() {
               'title-villain',
               isActive && 'title-villain--active',
               seat.x > 50 && 'title-villain--right',
-              seat.y > 70 && 'title-villain--low',
+              seat.y > 80 && 'title-villain--low',
+              seat.y > 60 && seat.y <= 80 && 'title-villain--flank',
               seat.y < 40 && Math.abs(seat.x - 50) < 30 && 'title-villain--inner',
             ].filter(Boolean).join(' ')}
             style={{

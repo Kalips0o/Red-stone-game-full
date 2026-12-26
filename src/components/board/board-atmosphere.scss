@@ -472,6 +472,34 @@
   }
 }
 
+/* Director: greasy steam and gold crumbs */
+.board-atmosphere--trough .trough-steam {
+  inset: 0;
+  background:
+    radial-gradient(circle at 18% 88%, rgba(240, 180, 90, 0.18), transparent 26%),
+    radial-gradient(circle at 82% 84%, rgba(180, 70, 40, 0.16), transparent 24%),
+    radial-gradient(circle at 50% 100%, rgba(90, 40, 20, 0.22), transparent 34%);
+  animation: crystal-pulse 6s ease-in-out infinite;
+}
+
+.board-atmosphere--trough .fx {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #f0b45a;
+  box-shadow: 0 0 10px 3px rgba(240, 180, 90, 0.55);
+  animation: dust-rise 10s linear infinite;
+}
+
+@for $i from 1 through 16 {
+  .board-atmosphere--trough .fx:nth-child(#{$i + 1}) {
+    left: #{3 + ($i * 6.1) % 94}#{'%'};
+    bottom: #{-3 + ($i % 4)}#{'%'};
+    animation-delay: #{$i * -0.55}s;
+    animation-duration: #{7 + ($i % 5)}s;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .board-atmosphere *,
   .board-atmosphere .fx {

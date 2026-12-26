@@ -10,7 +10,7 @@ const output = path.join(assets, 'title')
 await mkdir(output, { recursive: true })
 
 const PNG = { palette: true, quality: 92, effort: 9 }
-const VILLAINS = ['intern', 'devops', 'junior', 'middle', 'pm', 'senior', 'lead', 'architect', 'support']
+const VILLAINS = ['intern', 'devops', 'junior', 'middle', 'pm', 'senior', 'lead', 'architect', 'support', 'boss']
 const CARDS = ['ts', 'js', 'react', 'svelte', 'node']
 
 for (const name of VILLAINS) {

@@ -40,6 +40,10 @@ const RAGES: Record<number, Record<GameLanguage, RageText>> = {
     ru: ['Тикет переадресован', 'Возвращает твоё сильнейшее существо в руку. Нет существ — лечится на 5.'],
     en: ['Ticket Reassigned', 'Sends your strongest creature back to your hand. With none, he heals 5.'],
   },
+  10: {
+    ru: ['Релиз в пятницу', 'Сжирает твоё самое слабое существо и лечится на 4. Нет существ — бьёт героя на 3.'],
+    en: ['Friday Release', 'Devours your weakest creature and heals 4. With none, he hits the hero for 3.'],
+  },
 }
 
 export function getBossRage(stageId: number, language: GameLanguage) {

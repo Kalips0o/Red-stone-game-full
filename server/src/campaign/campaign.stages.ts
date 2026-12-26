@@ -62,6 +62,13 @@ export const CAMPAIGN_STAGES = [
     description:
       'Зомби техподдержки уже открыл заявку на твоё поражение. Пока ты ходишь, он пьёт остывший кофе и закрывает чужие баги твоими картами.',
   },
+  {
+    id: 10,
+    title: 'Director',
+    opponentName: 'Хряк Борзой',
+    description:
+      'Огромный борзый кабан, директор Красного Камня. Сидит выше всех рангов, подписывает чужие релизы своим рылом и считает спринт кормушкой.',
+  },
 ] as const
 
 export const MAX_CAMPAIGN_STAGE = CAMPAIGN_STAGES.length

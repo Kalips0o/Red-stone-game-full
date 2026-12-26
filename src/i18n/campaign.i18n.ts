@@ -12,6 +12,7 @@ const RU_TITLES: Record<number, string> = {
   7: 'Лид',
   8: 'Архитектор',
   9: 'Поддержка',
+  10: 'Директор',
 }
 
 const EN: Record<number, Pick<CampaignStage, 'title' | 'role' | 'opponentName' | 'description'>> = {
@@ -74,6 +75,12 @@ const EN: Record<number, Pick<CampaignStage, 'title' | 'role' | 'opponentName' |
     role: 'Ticket',
     opponentName: 'Ticket Whiner',
     description: 'A support zombie with cold coffee and burning eyes. He has already opened a ticket for your defeat and closes other people’s bugs with your own cards.',
+  },
+  10: {
+    title: 'Director',
+    role: 'Release',
+    opponentName: 'Brash Hog',
+    description: 'A huge insolent boar, director of the Red Stone. He sits above every rank, signs other people’s releases with his snout, and treats the sprint as a trough. The meanest at the table: he jokes as if production is already his, and hits as if you owe him.',
   },
 }
 

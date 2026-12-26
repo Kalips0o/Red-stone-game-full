@@ -1,4 +1,4 @@
-import { Archive, Castle, CircuitBoard, Droplets, Flower2, Hammer, Hourglass, Paintbrush, Snowflake, Swords, Zap } from 'lucide-react'
+import { Archive, Castle, CircuitBoard, Crown, Droplets, Flower2, Hammer, Hourglass, Paintbrush, Snowflake, Swords, Zap } from 'lucide-react'
 import type { BoardAtmosphereTheme } from '@/components/board/BoardAtmosphere'
 import type { GameLanguage } from '@/store/settings/settings.store'
 
@@ -13,6 +13,7 @@ const ARENAS = {
   roses: { icon: Flower2, accent: '#f5a1b5', ru: ['Сад Алых Роз', 'Прошу к столу. Ману я уже разлил.'], en: ['Scarlet Rose Garden', 'Take a seat. I’ve already poured the mana.'] },
   lava: { icon: Castle, accent: '#ff9b73', ru: ['Бастион Камнезуба', 'Фундамент держится на твоих ошибках.'], en: ['Stonefang Bastion', 'The foundations are laid with your mistakes.'] },
   tickets: { icon: Archive, accent: '#83e1cc', ru: ['Архив Заявок', 'Ваша заявка принята. Ваше поражение — тоже.'], en: ['The Ticket Archive', 'Your ticket is accepted. So is your defeat.'] },
+  trough: { icon: Crown, accent: '#f0b45a', ru: ['Кабинет Хряка', 'Твой код — мой корм.'], en: ['The Hog Office', 'Your code is my feed.'] },
   online: { icon: Swords, accent: '#e4be8c', ru: ['Арена Красного Камня', 'За этим столом играют люди.'], en: ['Red Stone Arena', 'There’s a real player across this table.'] },
 }
 

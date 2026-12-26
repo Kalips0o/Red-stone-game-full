@@ -10,6 +10,7 @@ export type BoardAtmosphereTheme =
   | 'roses'
   | 'lava'
   | 'tickets'
+  | 'trough'
   | 'swamp'
   | 'online'
 
@@ -23,6 +24,7 @@ const PARTICLE_COUNT: Record<BoardAtmosphereTheme, number> = {
   roses: 20,
   lava: 18,
   tickets: 14,
+  trough: 16,
   swamp: 8,
   online: 0,
 }
@@ -74,7 +76,7 @@ function particleStyle(theme: BoardAtmosphereTheme, index: number): CSSPropertie
     style.top = `${-12 - hash(index, 12) * 18}%`
   }
 
-  if (theme === 'cave' || theme === 'deadline' || theme === 'lava' || theme === 'tickets') {
+  if (theme === 'cave' || theme === 'deadline' || theme === 'lava' || theme === 'tickets' || theme === 'trough') {
     style.bottom = `${-4 + hash(index, 13) * 8}%`
   }
 
@@ -103,6 +105,7 @@ export function BoardAtmosphere({ theme }: Props) {
       {theme === 'deadline' && <span className="deadline-smoke" />}
       {theme === 'cave' && <span className="cave-glow" />}
       {theme === 'pipeline' && <span className="pipeline-glow" />}
+      {theme === 'trough' && <span className="trough-steam" />}
       {Array.from({ length: count }, (_, index) => (
         <span key={index} className="fx" style={particleStyle(theme, index)} />
       ))}

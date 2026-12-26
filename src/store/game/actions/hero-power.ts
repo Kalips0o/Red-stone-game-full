@@ -122,6 +122,10 @@ export function applyOpponentPower(state: IGameStore): IGameStore {
     player.deck = damageBoard(player.deck, 1)
   } else if (power.id === 'architect') {
     opponent.health = heal(opponent.health, opponent.maxHealth, 3)
+  } else if (power.id === 'boss') {
+    player.health = hurtHero(player.health, 3)
+    useDamageStore.getState().addDamage('player', 3)
+    useSoundStore.getState().playPlayerScream()
   }
 
   return markGameOver({
