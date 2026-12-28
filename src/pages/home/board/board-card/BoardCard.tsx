@@ -109,7 +109,7 @@ export function BoardCard({ card, isPlayerSide }: Props) {
 
   return (
     <motion.div
-      className={cn("h-[11.3rem] w-32 rounded-lg border-2 border-transparent border-solid transition-colors relative no-drag pointer-events-auto board-card",
+      className={cn("h-[13.4rem] w-40 rounded-lg border-2 border-transparent border-solid transition-colors relative no-drag pointer-events-auto board-card",
         {
           'shake-animation hit-flash': isShaking,
           'cursor-pointer border-green-500 shadow-[0_0_20px_rgba(34,197,94,0.7)] bg-green-400/80': isReady && !isAttacking,

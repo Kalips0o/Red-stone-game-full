@@ -8,6 +8,7 @@ import type { IGameCard, IGameStore, TPlayer } from '@/store/game/game.types'
 import type { OnlineCard, OnlineView } from './online.types'
 import { useHeroStore } from '@/store/hero/hero.store'
 import { getCardBack } from '@/constants/game/campaign.constants'
+import { cueOnlineSounds } from './battle-sounds'
 
 interface OnlineStore extends IGameStore {
   socket: Socket | null
@@ -229,6 +230,7 @@ export const useOnlineStore = create<OnlineStore>((set, get) => {
     })
     socket.on('match:state', (view: OnlineView) => {
       const previous = get().view
+      cueOnlineSounds(previous, view)
       set({
         view,
         queueStatus: 'found',

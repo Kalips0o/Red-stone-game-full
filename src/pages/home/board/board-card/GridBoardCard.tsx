@@ -9,7 +9,7 @@ interface Props {
 export function GridBoardCards({ deck, isPlayerSide }: Props) {
 
   return (
-    <div className="px-20 flex items-center justify-center gap-2 pointer-events-none">
+    <div className="px-8 flex items-center justify-center gap-3 pointer-events-none">
       <AnimatePresence>
         {deck
           .filter(card => card.isOnBoard)

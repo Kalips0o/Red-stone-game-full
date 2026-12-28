@@ -87,24 +87,17 @@ h1 {
 
 @keyframes dragonFlight {
   0% {
-    transform: translate(-100%, 20px) scale(0.5);
-    opacity: 0.4;
+    transform: translate(-140%, 12%) scale(0.7);
+    opacity: 0;
   }
-  10% {
-    transform: translate(5vw, 10px) scale(0.8);
-    opacity: 1;
+  8% {
+    opacity: 0.48;
   }
-  20% {
-    transform: translate(20vw, -50px) scale(1.1);
-    opacity: 0.95;
-  }
-  50% {
-    transform: translate(50vw, -80px) scale(1.4);
-  }
-  75% {
-    transform: translate(75vw, 60px) scale(1.8);
+  92% {
+    opacity: 0.42;
   }
   100% {
-    transform: translate(110vw, 80px) scale(2);
+    transform: translate(112vw, -8%) scale(0.95);
+    opacity: 0;
   }
 }

@@ -29,22 +29,25 @@
   z-index: 2;
 }
 
-.board-theme > .board-atmosphere {
+.board-theme > .board-atmosphere,
+.board-theme > .dragon-flight {
   z-index: 1;
 }
 
 .dragon-flight {
-  position: fixed;
-  top: 18%;
+  position: absolute;
+  top: 8%;
   left: 0;
-  width: 120px;
-  height: 120px;
-  z-index: 3;
-  opacity: 0.92;
+  width: 88px;
+  height: 88px;
   pointer-events: none;
   background-size: contain;
   background-repeat: no-repeat;
-  animation: dragonFlight 42s ease-in-out forwards;
+  animation: dragonFlight 16s linear forwards;
+}
+
+.dragon-flight.is-paused {
+  animation-play-state: paused;
 }
 
 .board-theme > .exit-to-menu {
@@ -213,5 +216,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .board-theme--hit, .board-theme .hit-flash, .board-theme .dragon-flight { animation: none; }
+  .board-theme--hit, .board-theme .hit-flash { animation: none; }
+  .board-theme .dragon-flight { display: none; }
 }

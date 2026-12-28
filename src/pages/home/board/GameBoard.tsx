@@ -22,6 +22,7 @@ import { LeaveBattleGuard } from "./LeaveBattleGuard";
 import { usePauseStore } from "@/store/pause.store";
 import { getBoardAtmosphere, getBoardBackground } from "@/constants/game/campaign.constants";
 import { useMatchModeStore } from "@/store/match-mode.store";
+import { useOnlineStore } from "@/store/online/online.store";
 import { useI18n } from "@/i18n/use-i18n";
 import { getArena } from "@/constants/game/arena.constants";
 import "./board.scss";
@@ -32,6 +33,7 @@ const IDLE_HINT_MS = 5000;
 export function GameBoard() {
   const { player, opponent, playCard, currentTurn, turn, stageId, isGameOver } = useGameSession();
   const mode = useMatchModeStore((state) => state.mode);
+  const matchId = useOnlineStore((state) => state.view?.matchId);
   const { language, t } = useI18n();
   const isOnline = mode === "online";
   const boardBackground = getBoardBackground(stageId, isOnline);
@@ -120,7 +122,7 @@ export function GameBoard() {
   return (
     <div className={`board-theme board-theme--${atmosphere}${boardHit ? " board-theme--hit" : ""} relative h-screen w-full overflow-clip`} style={boardStyle}>
       <BoardAtmosphere theme={atmosphere} />
-      {isOnline && <DragonAnimation />}
+      {isOnline && !isGameOver && <DragonAnimation key={matchId ?? "online"} />}
       <ExitToMenuButton />
       <LeaveBattleGuard />
       {!isOnline && <OpeningHandButton />}

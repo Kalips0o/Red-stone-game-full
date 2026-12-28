@@ -21,18 +21,19 @@ function pickRandom(plays: Array<() => void>) {
 
 export const SoundEffects: React.FC = () => {
   const soundEnabled = useSettingsStore((state) => state.soundEnabled);
-  const volume = soundEnabled ? 0.35 : 0;
-  const [playPlayerScream1] = useSound('/assets/music/screamPlayer/womanScream1.mp3', { volume });
-  const [playPlayerScream2] = useSound('/assets/music/screamPlayer/womanScream2.mp3', { volume });
-  const [playMaleHit] = useSound('/assets/music/screamPlayer/bol-ot-udara.mp3', { volume });
-  const [playOpponentScream1] = useSound('/assets/music/screamOpponent/aaaay-bol.mp3', { volume });
-  const [playOpponentScream3] = useSound('/assets/music/screamOpponent/scream1.mp3', { volume });
-  const [playOpponentScream4] = useSound('/assets/music/screamOpponent/scream2.mp3', { volume });
-  const [playCardDeal] = useSound('/assets/music/cardsPlay/mb_card_deal.mp3', { volume: soundEnabled ? 0.2 : 0 });
-  const [playCardOnTable] = useSound('/assets/music/cardsPlay/card-on-the-table.mp3', { volume: soundEnabled ? 0.2 : 0 });
-  const [playCardAttack] = useSound('/assets/music/cardsPlay/play-card.mp3', { volume: soundEnabled ? 0.2 : 0 });
-  const [playWin] = useSound('/assets/music/endGame/win.mp3', { volume: soundEnabled ? 0.25 : 0 });
-  const [playLose] = useSound('/assets/music/endGame/lose.mp3', { volume: soundEnabled ? 0.25 : 0 });
+  const volume = soundEnabled ? 0.55 : 0;
+  const cardVolume = soundEnabled ? 0.45 : 0;
+  const [playPlayerScream1] = useSound('/assets/music/screamPlayer/womanScream1.mp3', { volume, interrupt: true });
+  const [playPlayerScream2] = useSound('/assets/music/screamPlayer/womanScream2.mp3', { volume, interrupt: true });
+  const [playMaleHit] = useSound('/assets/music/screamPlayer/bol-ot-udara.mp3', { volume, interrupt: true });
+  const [playOpponentScream1] = useSound('/assets/music/screamOpponent/aaaay-bol.mp3', { volume, interrupt: true });
+  const [playOpponentScream3] = useSound('/assets/music/screamOpponent/scream1.mp3', { volume, interrupt: true });
+  const [playOpponentScream4] = useSound('/assets/music/screamOpponent/scream2.mp3', { volume, interrupt: true });
+  const [playCardDeal] = useSound('/assets/music/cardsPlay/mb_card_deal.mp3', { volume: cardVolume, interrupt: true });
+  const [playCardOnTable] = useSound('/assets/music/cardsPlay/card-on-the-table.mp3', { volume: cardVolume, interrupt: true });
+  const [playCardAttack] = useSound('/assets/music/cardsPlay/play-card.mp3', { volume: cardVolume, interrupt: true });
+  const [playWin] = useSound('/assets/music/endGame/win.mp3', { volume: soundEnabled ? 0.4 : 0 });
+  const [playLose] = useSound('/assets/music/endGame/lose.mp3', { volume: soundEnabled ? 0.4 : 0 });
 
   const initialized = useRef(false);
 

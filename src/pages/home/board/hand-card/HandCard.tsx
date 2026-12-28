@@ -50,7 +50,7 @@ export function HandCard({
   return (
     <motion.button
       className={cn(
-        'h-[8.5rem] w-24 inline-block -ml-6 rounded-lg will-change-transform relative pointer-events-auto',
+        'h-[10.4rem] w-[7.6rem] inline-block -ml-6 rounded-lg will-change-transform relative pointer-events-auto',
         {
           'shadow -ml-7': !isHided,
           '-ml-[2.15rem]': isHided,
