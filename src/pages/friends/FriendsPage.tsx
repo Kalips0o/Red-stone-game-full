@@ -9,6 +9,7 @@ import { localizeHero } from '@/i18n/heroes.i18n'
 import { useI18n } from '@/i18n/use-i18n'
 import { useAuthStore } from '@/store/auth/auth.store'
 import { useDisplayName } from '@/store/guest/use-display-name'
+import { useGuestStore } from '@/store/guest/guest.store'
 import { useHeroStore } from '@/store/hero/hero.store'
 import { useOnlineStore } from '@/store/online/online.store'
 import { JoinByCode } from './JoinByCode'
@@ -19,6 +20,8 @@ export function FriendsPage() {
   const navigate = useNavigate()
   const { language, t } = useI18n()
   const userId = useAuthStore((state) => state.user?.id)
+  const ensureGuest = useAuthStore((state) => state.ensureGuest)
+  const guestName = useGuestStore((state) => state.guestName)
   const heroId = useHeroStore((state) => state.heroId)
   const displayName = useDisplayName()
   const { createRoom, enterRoom, leaveQueue, roomCode, roomError, error } = useOnlineStore()
@@ -29,7 +32,12 @@ export function FriendsPage() {
   const link = roomCode ? inviteLink(roomCode) : ''
 
   useEffect(() => {
-    if (!userId) return undefined
+    if (!userId) {
+      if (guestName) {
+        void ensureGuest(guestName)
+      }
+      return undefined
+    }
     const saved = readOwnRoom()
     if (saved) {
       enterRoom(saved, heroId)
@@ -39,7 +47,7 @@ export function FriendsPage() {
     return () => {
       if (!useOnlineStore.getState().view) leaveQueue()
     }
-  }, [createRoom, enterRoom, heroId, leaveQueue, userId])
+  }, [createRoom, ensureGuest, enterRoom, guestName, heroId, leaveQueue, userId])
 
   // The saved table has expired or belongs to another account: set up a new one.
   useEffect(() => {
@@ -99,40 +107,28 @@ export function FriendsPage() {
           <div className="table-seat table-seat--empty">
             <span className="table-seat__shade" aria-hidden="true">?</span>
             <strong>{t('friendSeat')}</strong>
-            <span role="status">{t(!userId ? 'friendSeatLocked' : roomCode ? 'friendSeatWaiting' : 'connecting')}</span>
+            <span role="status">{t(roomCode ? 'friendSeatWaiting' : 'connecting')}</span>
           </div>
         </div>
 
-        {userId ? (
-          <section className="table-invite" aria-busy={!roomCode}>
-            <p>{t('tableCode')}</p>
-            <output className="table-code">{roomCode ?? '······'}</output>
-            <input ref={linkRef} readOnly value={link} aria-label={t('inviteLink')} onFocus={(event) => event.target.select()} />
-            <div className="table-invite__actions">
-              <Button disabled={!roomCode} onClick={copyLink}>
-                {isCopied ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
-                {t(isCopied ? 'inviteCopied' : 'copyInvite')}
+        <section className="table-invite" aria-busy={!roomCode}>
+          <p>{t('tableCode')}</p>
+          <output className="table-code">{roomCode ?? '······'}</output>
+          <input ref={linkRef} readOnly value={link} aria-label={t('inviteLink')} onFocus={(event) => event.target.select()} />
+          <div className="table-invite__actions">
+            <Button disabled={!roomCode} onClick={copyLink}>
+              {isCopied ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
+              {t(isCopied ? 'inviteCopied' : 'copyInvite')}
+            </Button>
+            {'share' in navigator && (
+              <Button variant="secondary" disabled={!roomCode} onClick={shareLink}>
+                <Share2 size={18} aria-hidden="true" />
+                {t('shareInvite')}
               </Button>
-              {'share' in navigator && (
-                <Button variant="secondary" disabled={!roomCode} onClick={shareLink}>
-                  <Share2 size={18} aria-hidden="true" />
-                  {t('shareInvite')}
-                </Button>
-              )}
-            </div>
-            {error && <p className="table-error" role="alert">{error}</p>}
-          </section>
-        ) : (
-          <section className="table-invite">
-            <p>{t('tableNeedLogin')}</p>
-            <div className="table-invite__actions">
-              <Button onClick={() => navigate('/register', { state: { from: '/friends' } })}>{t('register')}</Button>
-              <Button variant="secondary" onClick={() => navigate('/login', { state: { from: '/friends' } })}>
-                {t('login')}
-              </Button>
-            </div>
-          </section>
-        )}
+            )}
+          </div>
+          {error && <p className="table-error" role="alert">{error}</p>}
+        </section>
 
         <div className="table-footer">
           <p className="table-bounty">

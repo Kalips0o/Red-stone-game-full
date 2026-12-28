@@ -10,11 +10,14 @@ interface AuthStore {
   bootstrap: () => Promise<void>
   login: (email: string, password: string) => Promise<void>
   register: (email: string, username: string, password: string) => Promise<void>
+  ensureGuest: (username: string) => Promise<void>
   logout: () => Promise<void>
   buyRelic: (relicId: RelicId) => Promise<void>
   equipRelics: (relicIds: RelicId[]) => Promise<void>
   applyReward: (reward: MatchReward) => void
 }
+
+let guestSeat: Promise<void> | null = null
 
 export const useAuthStore = create<AuthStore>((set, get) => ({
   user: null,
@@ -40,6 +43,25 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
     set({ error: null })
     const { user } = await api.register({ email, username, password })
     set({ user })
+  },
+
+  ensureGuest: async (username) => {
+    if (get().user) {
+      return
+    }
+
+    if (!guestSeat) {
+      guestSeat = api
+        .guest({ username })
+        .then(({ user }) => {
+          set({ user, error: null })
+        })
+        .finally(() => {
+          guestSeat = null
+        })
+    }
+
+    await guestSeat
   },
 
   logout: async () => {

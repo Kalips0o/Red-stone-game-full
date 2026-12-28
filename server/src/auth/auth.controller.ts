@@ -3,13 +3,15 @@ import {
   Controller,
   Get,
   Post,
+  Req,
   Res,
   UseGuards,
 } from '@nestjs/common'
-import type { Response } from 'express'
+import type { Request, Response } from 'express'
 import { UsersService } from '../users/users.service'
 import { AuthService } from './auth.service'
 import { CurrentUser } from './current-user.decorator'
+import { GuestDto } from './dto/guest.dto'
 import { LoginDto } from './dto/login.dto'
 import { RegisterDto } from './dto/register.dto'
 import { JwtAuthGuard } from './jwt-auth.guard'
@@ -50,6 +52,18 @@ export class AuthController {
   logout(@Res({ passthrough: true }) response: Response) {
     response.clearCookie(COOKIE_NAME, authCookieOptions())
     return { ok: true }
+  }
+
+  @Post('guest')
+  async guest(
+    @Body() dto: GuestDto,
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    const existingToken = request.cookies?.[COOKIE_NAME] as string | undefined
+    const result = await this.authService.guest(dto.username, existingToken)
+    this.setAuthCookie(response, result.token)
+    return { user: result.user }
   }
 
   @Get('me')

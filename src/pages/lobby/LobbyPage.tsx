@@ -58,10 +58,6 @@ export function LobbyPage() {
   }
 
   const playOnline = () => {
-    if (!user) {
-      navigate('/login', { state: { from: '/online' } })
-      return
-    }
     setMode('online')
     navigate('/online')
   }
@@ -85,7 +81,7 @@ export function LobbyPage() {
   }
 
   const tiles = [
-    { id: 'online', Icon: Swords, title: t('online'), hint: t(user ? 'onlineHint' : 'onlineNeedLogin'), onClick: playOnline },
+    { id: 'online', Icon: Swords, title: t('online'), hint: t('onlineHint'), onClick: playOnline },
     { id: 'friends', Icon: UsersRound, title: t('friends'), hint: t('friendsHint'), onClick: () => navigate('/friends') },
     { id: 'shop', Icon: Store, title: t('shopTitle'), hint: t('shopHint'), onClick: () => navigate('/shop') },
     { id: 'training', Icon: Hammer, title: t('training'), hint: t('trainingHint'), onClick: playTraining },

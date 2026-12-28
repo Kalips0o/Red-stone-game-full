@@ -1,3 +1,4 @@
+import { randomBytes, randomUUID } from 'node:crypto'
 import {
   ConflictException,
   Injectable,
@@ -6,6 +7,7 @@ import {
 import { JwtService } from '@nestjs/jwt'
 import * as bcrypt from 'bcryptjs'
 import { UsersService } from '../users/users.service'
+import type { JwtPayload } from './auth.types'
 import { LoginDto } from './dto/login.dto'
 import { RegisterDto } from './dto/register.dto'
 
@@ -78,7 +80,49 @@ export class AuthService {
     }
   }
 
+  async guest(username: string, existingToken?: string) {
+    if (existingToken) {
+      try {
+        const payload = await this.jwtService.verifyAsync<JwtPayload>(existingToken)
+        const user = await this.usersService.findById(payload.sub)
+        if (user) {
+          return { user, token: existingToken }
+        }
+      } catch {
+        // Expired cookie: open a fresh guest seat.
+      }
+    }
+
+    const passwordHash = await bcrypt.hash(randomUUID(), 8)
+    for (const candidate of this.guestUsernames(username)) {
+      try {
+        const user = await this.usersService.create({
+          email: `guest.${randomUUID()}@guest.redstone.invalid`,
+          username: candidate,
+          passwordHash,
+        })
+        return {
+          user,
+          token: await this.signToken(user.id, user.username),
+        }
+      } catch {
+        // Username collision: try the next candidate.
+      }
+    }
+
+    throw new ConflictException('Could not create a guest seat')
+  }
+
   signToken(userId: string, username: string) {
     return this.jwtService.signAsync({ sub: userId, username })
+  }
+
+  private guestUsernames(raw: string) {
+    const base = raw.trim().slice(0, 20)
+    return [
+      base,
+      `${base.slice(0, 15)}-${randomBytes(2).toString('hex')}`.slice(0, 20),
+      `${base.slice(0, 12)}-${randomBytes(4).toString('hex')}`.slice(0, 20),
+    ]
   }
 }

@@ -97,6 +97,11 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
+  guest: (payload: { username: string }) =>
+    request<{ user: AuthUser }>('/api/auth/guest', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
   logout: () => request<{ ok: boolean }>('/api/auth/logout', { method: 'POST' }),
   recordPve: (won: boolean, stageId?: number) =>
     request<{ reward: MatchReward }>('/api/matches/pve', {

@@ -2,6 +2,7 @@ import { io, type Socket } from 'socket.io-client'
 import { create } from 'zustand'
 import { socketUrl } from '@/api/base-url'
 import { api, type MatchReward } from '@/api/client'
+import { useNotificationStore } from '@/store/notiffication/notification.store'
 import { EnumTypeCard } from '@/card.types'
 import type { IGameCard, IGameStore, TPlayer } from '@/store/game/game.types'
 import type { OnlineCard, OnlineView } from './online.types'
@@ -24,6 +25,7 @@ interface OnlineStore extends IGameStore {
   createRoom: (characterId?: string | null) => void
   enterRoom: (code: string, characterId?: string | null) => void
   leaveQueue: () => void
+  clearMatch: () => void
   surrender: () => void
 }
 
@@ -226,11 +228,20 @@ export const useOnlineStore = create<OnlineStore>((set, get) => {
       set({ queueStatus: 'found' })
     })
     socket.on('match:state', (view: OnlineView) => {
+      const previous = get().view
       set({
         view,
         queueStatus: 'found',
         ...mapView(view),
       })
+      if (view.isGameOver) {
+        return
+      }
+      if (!previous || previous.currentTurn !== view.currentTurn) {
+        useNotificationStore
+          .getState()
+          .show(view.currentTurn === 'you' ? 'player-turn' : 'opponent-turn')
+      }
     })
     socket.on('match:ended', (reward: MatchReward) => set({ reward }))
     socket.on('match:error', (payload: { message: string }) =>
@@ -271,7 +282,28 @@ export const useOnlineStore = create<OnlineStore>((set, get) => {
       socket.emit('queue:leave')
       socket.emit('room:leave')
     }
-    set({ queueStatus: 'idle', roomCode: null, roomError: null })
+    const state = get()
+    if (!state.view && state.queueStatus === 'idle' && !state.roomCode && !state.reward) {
+      return
+    }
+    set({
+      queueStatus: 'idle',
+      roomCode: null,
+      roomError: null,
+      view: null,
+      reward: null,
+      error: null,
+      ...mapView(null),
+    })
+  },
+
+  clearMatch: () => {
+    set({
+      view: null,
+      reward: null,
+      error: null,
+      ...mapView(null),
+    })
   },
 
   startGame: () => undefined,
