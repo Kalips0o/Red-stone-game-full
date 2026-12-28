@@ -15,5 +15,6 @@ export function authCookieOptions() {
     sameSite,
     secure: production || sameSite === 'none',
     path: '/',
+    partitioned: sameSite === 'none',
   }
 }
