@@ -191,7 +191,7 @@ export const useOnlineStore = create<OnlineStore>((set, get) => {
 
     const socket = io(socketUrl(), {
       withCredentials: true,
-      transports: ['websocket'],
+      transports: ['websocket', 'polling'],
     })
 
     socket.on('connect', () => {
