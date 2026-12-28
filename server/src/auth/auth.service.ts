@@ -40,6 +40,7 @@ export class AuthService {
       email,
       username,
       passwordHash,
+      heroId: dto.heroId,
     })
 
     return {
@@ -74,13 +75,14 @@ export class AuthService {
         shards: user.shards,
         relics: user.relics,
         equippedRelics: user.equippedRelics,
+        heroId: (user as { heroId?: string | null }).heroId ?? null,
         createdAt: user.createdAt,
       },
       token: await this.signToken(user.id, user.username),
     }
   }
 
-  async guest(username: string, existingToken?: string) {
+  async guest(username: string, existingToken?: string, heroId?: string) {
     if (existingToken) {
       try {
         const payload = await this.jwtService.verifyAsync<JwtPayload>(existingToken)
@@ -100,6 +102,7 @@ export class AuthService {
           email: `guest.${randomUUID()}@guest.redstone.invalid`,
           username: candidate,
           passwordHash,
+          heroId,
         })
         return {
           user,

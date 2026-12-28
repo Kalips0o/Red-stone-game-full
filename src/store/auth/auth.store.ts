@@ -1,6 +1,8 @@
 import { create } from 'zustand'
 import { api, type AuthUser, type MatchReward } from '@/api/client'
+import { isHeroId } from '@/constants/game/characters.constants'
 import type { RelicId } from '@/constants/game/relics.constants'
+import { useHeroStore } from '@/store/hero/hero.store'
 import { useOnlineStore } from '@/store/online/online.store'
 
 interface AuthStore {
@@ -11,10 +13,30 @@ interface AuthStore {
   login: (email: string, password: string) => Promise<void>
   register: (email: string, username: string, password: string) => Promise<void>
   ensureGuest: (username: string) => Promise<void>
+  rememberHero: (heroId: string) => Promise<void>
   logout: () => Promise<void>
   buyRelic: (relicId: RelicId) => Promise<void>
   equipRelics: (relicIds: RelicId[]) => Promise<void>
   applyReward: (reward: MatchReward) => void
+}
+
+function adoptHero(user: AuthUser) {
+  if (user.heroId && isHeroId(user.heroId)) {
+    useHeroStore.getState().setHeroId(user.heroId)
+  }
+  return user
+}
+
+async function keepLocalHero(user: AuthUser) {
+  if (user.heroId && isHeroId(user.heroId)) {
+    return adoptHero(user)
+  }
+  const local = useHeroStore.getState().heroId
+  if (!local) {
+    return user
+  }
+  const { user: next } = await api.setHero(local)
+  return adoptHero(next)
 }
 
 let guestSeat: Promise<void> | null = null
@@ -27,7 +49,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
   bootstrap: async () => {
     try {
       const { user } = await api.me()
-      set({ user, isReady: true, error: null })
+      set({ user: user ? await keepLocalHero(user) : null, isReady: true, error: null })
     } catch {
       set({ user: null, isReady: true })
     }
@@ -36,13 +58,14 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
   login: async (email, password) => {
     set({ error: null })
     const { user } = await api.login({ email, password })
-    set({ user })
+    set({ user: await keepLocalHero(user) })
   },
 
   register: async (email, username, password) => {
     set({ error: null })
-    const { user } = await api.register({ email, username, password })
-    set({ user })
+    const heroId = useHeroStore.getState().heroId
+    const { user } = await api.register({ email, username, password, heroId })
+    set({ user: adoptHero(user) })
   },
 
   ensureGuest: async (username) => {
@@ -51,10 +74,11 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
     }
 
     if (!guestSeat) {
+      const heroId = useHeroStore.getState().heroId
       guestSeat = api
-        .guest({ username })
-        .then(({ user }) => {
-          set({ user, error: null })
+        .guest({ username, heroId })
+        .then(async ({ user }) => {
+          set({ user: await keepLocalHero(user), error: null })
         })
         .finally(() => {
           guestSeat = null
@@ -62,6 +86,18 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
     }
 
     await guestSeat
+  },
+
+  rememberHero: async (heroId) => {
+    if (!isHeroId(heroId)) {
+      return
+    }
+    useHeroStore.getState().setHeroId(heroId)
+    if (!get().user) {
+      return
+    }
+    const { user } = await api.setHero(heroId)
+    set({ user: adoptHero(user) })
   },
 
   logout: async () => {

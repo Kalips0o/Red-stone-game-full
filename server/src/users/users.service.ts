@@ -13,6 +13,7 @@ export const publicUserSelect = {
   shards: true,
   relics: true,
   equippedRelics: true,
+  heroId: true,
   createdAt: true,
 } as const
 
@@ -35,9 +36,17 @@ export class UsersService {
     })
   }
 
-  create(data: { email: string; username: string; passwordHash: string }) {
+  create(data: { email: string; username: string; passwordHash: string; heroId?: string | null }) {
     return this.prisma.user.create({
       data,
+      select: publicUserSelect,
+    })
+  }
+
+  setHero(userId: string, heroId: string) {
+    return this.prisma.user.update({
+      where: { id: userId },
+      data: { heroId } as never,
       select: publicUserSelect,
     })
   }

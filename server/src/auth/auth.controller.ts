@@ -3,6 +3,7 @@ import {
   Controller,
   Get,
   Post,
+  Put,
   Req,
   Res,
   UseGuards,
@@ -12,6 +13,7 @@ import { UsersService } from '../users/users.service'
 import { AuthService } from './auth.service'
 import { CurrentUser } from './current-user.decorator'
 import { GuestDto } from './dto/guest.dto'
+import { SetHeroDto } from './dto/hero.dto'
 import { LoginDto } from './dto/login.dto'
 import { RegisterDto } from './dto/register.dto'
 import { JwtAuthGuard } from './jwt-auth.guard'
@@ -61,7 +63,7 @@ export class AuthController {
     @Res({ passthrough: true }) response: Response,
   ) {
     const existingToken = request.cookies?.[COOKIE_NAME] as string | undefined
-    const result = await this.authService.guest(dto.username, existingToken)
+    const result = await this.authService.guest(dto.username, existingToken, dto.heroId)
     this.setAuthCookie(response, result.token)
     return { user: result.user }
   }
@@ -76,6 +78,12 @@ export class AuthController {
   @UseGuards(JwtAuthGuard)
   async socketToken(@CurrentUser() user: JwtPayload) {
     return { token: await this.authService.signToken(user.sub, user.username) }
+  }
+
+  @Put('hero')
+  @UseGuards(JwtAuthGuard)
+  async setHero(@CurrentUser() user: JwtPayload, @Body() dto: SetHeroDto) {
+    return { user: await this.usersService.setHero(user.sub, dto.heroId) }
   }
 
   private setAuthCookie(response: Response, token: string) {

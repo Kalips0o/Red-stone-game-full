@@ -16,7 +16,7 @@ import {
 import { getHeroPower } from '@/constants/game/powers.constants'
 import { localizeHero } from '@/i18n/heroes.i18n'
 import { useI18n } from '@/i18n/use-i18n'
-import { useHeroStore } from '@/store/hero/hero.store'
+import { useAuthStore } from '@/store/auth/auth.store'
 import { getDestination, useOnboarding } from './use-onboarding'
 import '../auth/auth.scss'
 import './hero-select.scss'
@@ -117,7 +117,7 @@ export function HeroSelectPage() {
   const { state } = useLocation()
   const destination = getDestination(state?.from)
   const { needsName, heroId } = useOnboarding()
-  const setHeroId = useHeroStore((state) => state.setHeroId)
+  const rememberHero = useAuthStore((state) => state.rememberHero)
   const [selectedId, setSelectedId] = useState<HeroId | null>(heroId)
   const { battleInProgress, onlineInProgress } = useBattleSession()
   const stageId = useGameStore((state) => state.stageId)
@@ -146,8 +146,8 @@ export function HeroSelectPage() {
             <p className="hero-select-kicker">RED STONE</p>
             <LanguageSwitcher />
           </div>
-          <Heading>{t('heroSelectTitle')}</Heading>
-          <p>{t('heroSelectLead')}</p>
+          <Heading>{t(heroId ? 'changeHero' : 'heroSelectTitle')}</Heading>
+          <p>{t(heroId ? 'heroChangeLead' : 'heroSelectLead')}</p>
         </header>
 
         <div className="hero-roster" role="listbox" aria-label={t('heroes')}>
@@ -208,8 +208,7 @@ export function HeroSelectPage() {
               if (!selectedId) {
                 return
               }
-              setHeroId(selectedId)
-              navigate(destination)
+              void rememberHero(selectedId).then(() => navigate(destination))
             }}
           >
             {destination.startsWith('/play') ? t('toFirstDuel') : destination === '/campaign' ? t('campaign') : destination !== '/lobby' ? t('next') : selected ? t('toLobbyAs', { name: selected.name }) : t('toLobby')}

@@ -30,6 +30,7 @@ model User {
   shards         Int      @default(0)
   relics         String[] @default([])
   equippedRelics String[] @default([])
+  heroId         String?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 

@@ -41,7 +41,7 @@ export function AuthForm({ mode }: Props) {
         navigate(getDestination(from))
         return
       }
-      navigate(heroId ? '/lobby' : '/setup/hero')
+      navigate(useHeroStore.getState().heroId || heroId ? '/lobby' : '/setup/hero')
     } catch (err) {
       setError(err instanceof Error ? err.message : t('genericError'))
     } finally {

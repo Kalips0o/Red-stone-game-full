@@ -12,6 +12,7 @@ export interface AuthUser {
   shards: number
   relics: string[]
   equippedRelics: string[]
+  heroId: string | null
   createdAt: string
 }
 
@@ -87,7 +88,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 
 export const api = {
   me: () => request<{ user: AuthUser | null }>('/api/auth/me'),
-  register: (payload: { email: string; username: string; password: string }) =>
+  register: (payload: { email: string; username: string; password: string; heroId?: string | null }) =>
     request<{ user: AuthUser }>('/api/auth/register', {
       method: 'POST',
       body: JSON.stringify(payload),
@@ -97,10 +98,15 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
-  guest: (payload: { username: string }) =>
+  guest: (payload: { username: string; heroId?: string | null }) =>
     request<{ user: AuthUser }>('/api/auth/guest', {
       method: 'POST',
       body: JSON.stringify(payload),
+    }),
+  setHero: (heroId: string) =>
+    request<{ user: AuthUser }>('/api/auth/hero', {
+      method: 'PUT',
+      body: JSON.stringify({ heroId }),
     }),
   logout: () => request<{ ok: boolean }>('/api/auth/logout', { method: 'POST' }),
   recordPve: (won: boolean, stageId?: number) =>

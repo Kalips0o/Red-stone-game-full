@@ -1,4 +1,5 @@
-import { IsEmail, IsString, Matches, MaxLength, MinLength } from 'class-validator'
+import { IsEmail, IsIn, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator'
+import { ACCOUNT_HERO_IDS } from './hero.dto'
 
 export class RegisterDto {
   @IsEmail()
@@ -16,4 +17,8 @@ export class RegisterDto {
   @MinLength(6)
   @MaxLength(72)
   password!: string
+
+  @IsOptional()
+  @IsIn(ACCOUNT_HERO_IDS)
+  heroId?: (typeof ACCOUNT_HERO_IDS)[number]
 }
