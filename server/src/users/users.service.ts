@@ -37,6 +37,10 @@ export class UsersService {
     })
   }
 
+  findSecretById(id: string) {
+    return this.prisma.user.findUnique({ where: { id } })
+  }
+
   create(data: { email: string; username: string; passwordHash: string; heroId?: string | null }) {
     return this.prisma.user.create({
       data,
@@ -68,6 +72,54 @@ export class UsersService {
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
         throw new ConflictException('Username is already taken')
+      }
+      throw error
+    }
+  }
+
+  async setEmail(userId: string, email: string) {
+    const taken = await this.findByEmail(email)
+    if (taken && taken.id !== userId) {
+      throw new ConflictException('Email is already registered')
+    }
+
+    try {
+      return await this.prisma.user.update({
+        where: { id: userId },
+        data: { email },
+        select: publicUserSelect,
+      })
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        throw new ConflictException('Email is already registered')
+      }
+      throw error
+    }
+  }
+
+  setPasswordHash(userId: string, passwordHash: string) {
+    return this.prisma.user.update({
+      where: { id: userId },
+      data: { passwordHash },
+      select: publicUserSelect,
+    })
+  }
+
+  async claimAccount(userId: string, email: string, passwordHash: string) {
+    const taken = await this.findByEmail(email)
+    if (taken && taken.id !== userId) {
+      throw new ConflictException('Email is already registered')
+    }
+
+    try {
+      return await this.prisma.user.update({
+        where: { id: userId },
+        data: { email, passwordHash },
+        select: publicUserSelect,
+      })
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        throw new ConflictException('Email is already registered')
       }
       throw error
     }

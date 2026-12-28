@@ -1,5 +1,6 @@
 import { randomBytes, randomUUID } from 'node:crypto'
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   UnauthorizedException,
@@ -10,6 +11,7 @@ import { UsersService } from '../users/users.service'
 import type { JwtPayload } from './auth.types'
 import { LoginDto } from './dto/login.dto'
 import { RegisterDto } from './dto/register.dto'
+import { GUEST_EMAIL_DOMAIN, isGuestEmail } from './guest-email'
 
 @Injectable()
 export class AuthService {
@@ -99,7 +101,7 @@ export class AuthService {
     for (const candidate of this.guestUsernames(username)) {
       try {
         const user = await this.usersService.create({
-          email: `guest.${randomUUID()}@guest.redstone.invalid`,
+          email: `guest.${randomUUID()}${GUEST_EMAIL_DOMAIN}`,
           username: candidate,
           passwordHash,
           heroId,
@@ -116,8 +118,57 @@ export class AuthService {
     throw new ConflictException('Could not create a guest seat')
   }
 
+  async changeEmail(userId: string, email: string, password: string) {
+    const user = await this.requireAccount(userId)
+    if (isGuestEmail(user.email)) {
+      throw new BadRequestException('Guest must claim an account first')
+    }
+    await this.requirePassword(user.passwordHash, password)
+    if (isGuestEmail(email)) {
+      throw new BadRequestException('Use a real email')
+    }
+    return this.usersService.setEmail(user.id, email)
+  }
+
+  async changePassword(userId: string, currentPassword: string, newPassword: string) {
+    const user = await this.requireAccount(userId)
+    if (isGuestEmail(user.email)) {
+      throw new BadRequestException('Guest must claim an account first')
+    }
+    await this.requirePassword(user.passwordHash, currentPassword)
+    const passwordHash = await bcrypt.hash(newPassword, 10)
+    return this.usersService.setPasswordHash(user.id, passwordHash)
+  }
+
+  async claimAccount(userId: string, email: string, password: string) {
+    const user = await this.requireAccount(userId)
+    if (!isGuestEmail(user.email)) {
+      throw new BadRequestException('Account already has an email')
+    }
+    if (isGuestEmail(email)) {
+      throw new BadRequestException('Use a real email')
+    }
+    const passwordHash = await bcrypt.hash(password, 10)
+    return this.usersService.claimAccount(user.id, email, passwordHash)
+  }
+
   signToken(userId: string, username: string) {
     return this.jwtService.signAsync({ sub: userId, username })
+  }
+
+  private async requireAccount(userId: string) {
+    const user = await this.usersService.findSecretById(userId)
+    if (!user) {
+      throw new UnauthorizedException()
+    }
+    return user
+  }
+
+  private async requirePassword(passwordHash: string, password: string) {
+    const isValid = await bcrypt.compare(password, passwordHash)
+    if (!isValid) {
+      throw new UnauthorizedException('Invalid password')
+    }
   }
 
   private guestUsernames(raw: string) {

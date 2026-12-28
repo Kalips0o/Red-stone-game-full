@@ -113,6 +113,21 @@ export const api = {
       method: 'PUT',
       body: JSON.stringify({ username }),
     }),
+  setEmail: (payload: { email: string; password: string }) =>
+    request<{ user: AuthUser }>('/api/auth/email', {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+  setPassword: (payload: { currentPassword: string; newPassword: string }) =>
+    request<{ user: AuthUser }>('/api/auth/password', {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+  claimAccount: (payload: { email: string; password: string }) =>
+    request<{ user: AuthUser }>('/api/auth/claim', {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
   logout: () => request<{ ok: boolean }>('/api/auth/logout', { method: 'POST' }),
   recordPve: (won: boolean, stageId?: number) =>
     request<{ reward: MatchReward }>('/api/matches/pve', {

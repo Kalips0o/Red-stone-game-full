@@ -14,7 +14,10 @@ import { AuthService } from './auth.service'
 import { CurrentUser } from './current-user.decorator'
 import { GuestDto } from './dto/guest.dto'
 import { SetHeroDto } from './dto/hero.dto'
+import { ClaimAccountDto } from './dto/claim.dto'
+import { SetEmailDto } from './dto/email.dto'
 import { SetNameDto } from './dto/name.dto'
+import { SetPasswordDto } from './dto/password.dto'
 import { LoginDto } from './dto/login.dto'
 import { RegisterDto } from './dto/register.dto'
 import { JwtAuthGuard } from './jwt-auth.guard'
@@ -97,6 +100,24 @@ export class AuthController {
     const next = await this.usersService.setUsername(user.sub, dto.username)
     this.setAuthCookie(response, await this.authService.signToken(next.id, next.username))
     return { user: next }
+  }
+
+  @Put('email')
+  @UseGuards(JwtAuthGuard)
+  async setEmail(@CurrentUser() user: JwtPayload, @Body() dto: SetEmailDto) {
+    return { user: await this.authService.changeEmail(user.sub, dto.email, dto.password) }
+  }
+
+  @Put('password')
+  @UseGuards(JwtAuthGuard)
+  async setPassword(@CurrentUser() user: JwtPayload, @Body() dto: SetPasswordDto) {
+    return { user: await this.authService.changePassword(user.sub, dto.currentPassword, dto.newPassword) }
+  }
+
+  @Put('claim')
+  @UseGuards(JwtAuthGuard)
+  async claim(@CurrentUser() user: JwtPayload, @Body() dto: ClaimAccountDto) {
+    return { user: await this.authService.claimAccount(user.sub, dto.email, dto.password) }
   }
 
   private setAuthCookie(response: Response, token: string) {

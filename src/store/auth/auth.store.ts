@@ -16,6 +16,9 @@ interface AuthStore {
   ensureGuest: (username: string) => Promise<void>
   rememberHero: (heroId: string) => Promise<void>
   rememberName: (username: string) => Promise<void>
+  changeEmail: (email: string, password: string) => Promise<void>
+  changePassword: (currentPassword: string, newPassword: string) => Promise<void>
+  claimAccount: (email: string, password: string) => Promise<void>
   logout: () => Promise<void>
   buyRelic: (relicId: RelicId) => Promise<void>
   equipRelics: (relicIds: RelicId[]) => Promise<void>
@@ -110,6 +113,21 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
     }
     const { user } = await api.setName(name)
     useGuestStore.getState().setGuestName(name)
+    set({ user: adoptHero(user) })
+  },
+
+  changeEmail: async (email, password) => {
+    const { user } = await api.setEmail({ email, password })
+    set({ user: adoptHero(user) })
+  },
+
+  changePassword: async (currentPassword, newPassword) => {
+    const { user } = await api.setPassword({ currentPassword, newPassword })
+    set({ user: adoptHero(user) })
+  },
+
+  claimAccount: async (email, password) => {
+    const { user } = await api.claimAccount({ email, password })
     set({ user: adoptHero(user) })
   },
 

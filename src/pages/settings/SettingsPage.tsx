@@ -10,6 +10,7 @@ import { useDisplayName } from '@/store/guest/use-display-name'
 import { useGameStore } from '@/store/game/game.store'
 import { usePauseStore } from '@/store/pause.store'
 import { useSettingsStore, type GameLanguage } from '@/store/settings/settings.store'
+import { AccountSettings } from './AccountSettings'
 import './settings.scss'
 
 function SettingsSwitch({
@@ -155,6 +156,8 @@ export function SettingsPage() {
             </Button>
           </form>
         </section>
+
+        <AccountSettings />
 
         <section className="settings-block">
           <h2>{t('language')}</h2>
