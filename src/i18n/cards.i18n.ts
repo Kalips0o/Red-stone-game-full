@@ -223,6 +223,46 @@ const CARD_TEXT: Record<string, LocalizedCardText> = {
     ru: 'Мастер гибкости, творящий заклинания кода под любую задачу веба!',
     en: 'Master of adaptability, conjuring spells of code to fit every web need!',
   },
+  ChatGPT: {
+    label: 'ChatGPT',
+    ru: 'Оракул бескрайних знаний. Рождает ответы, код и идеи быстрее мысли.',
+    en: 'Oracle of boundless knowledge. Conjures answers, code, and ideas faster than thought.',
+  },
+  Claude: {
+    label: 'Claude',
+    ru: 'Мудрец вдумчивого разума. Распутывает сложный код с безупречной логикой.',
+    en: 'Sage of thoughtful reason. Untangles the hardest code with calm, flawless logic.',
+  },
+  Midjourney: {
+    label: 'Midjourney',
+    ru: 'Творец невозможных миров. Из пары слов соткает полотно, достойное легенды.',
+    en: 'Weaver of impossible worlds. Turns a handful of words into visions of legend.',
+  },
+  Gemini: {
+    label: 'Gemini',
+    ru: 'Страж двойной звезды. Видит текст, образы и код единым взором.',
+    en: 'Sentinel of the twin star. Reads text, visions, and code in one sweeping gaze.',
+  },
+  DeepSeek: {
+    label: 'DeepSeek',
+    ru: 'Ныряльщик в бездну смыслов. Находит скрытую суть там, где пасуют гиганты.',
+    en: 'Diver into abyssal thought. Uncovers deep truth where lumbering giants falter.',
+  },
+  Docker: {
+    label: 'Docker',
+    ru: 'Титан контейнеров. Запечатает окружение так, что оно заработает везде.',
+    en: 'Titan of containers. Seals every environment so it runs smoothly anywhere.',
+  },
+  Python: {
+    label: 'Python',
+    ru: 'Заклинатель двух змей. Повелевает данными, скриптами и нейросетями.',
+    en: 'Charmer of twin serpents. Commands data, scripts, and neural magic with grace.',
+  },
+  Git: {
+    label: 'Git',
+    ru: 'Хранитель ветвей времени. Запомнит каждый шаг и откатит роковую ошибку.',
+    en: 'Keeper of branching timelines. Remembers every step and rewinds any fatal slip.',
+  },
 }
 
 export function getCardLabel(name: string): string {

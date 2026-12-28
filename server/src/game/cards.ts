@@ -56,4 +56,12 @@ export const CARDS: CatalogCard[] = [
   { catalogId: 41, name: 'WordPress', mana: 2, attack: 3, health: 1, imageUrl: '/assets/cards/wp.png' },
   { catalogId: 42, name: 'MobX', mana: 2, attack: 1, health: 4, type: 'taunt', imageUrl: '/assets/cards/mobX.png' },
   { catalogId: 43, name: 'PHP', mana: 2, attack: 1, health: 8, type: 'taunt', imageUrl: '/assets/cards/php.png' },
+  { catalogId: 44, name: 'ChatGPT', mana: 5, attack: 5, health: 6, ability: 'ward', imageUrl: '/assets/cards/chatgpt.png' },
+  { catalogId: 45, name: 'Claude', mana: 4, attack: 4, health: 5, ability: 'lifesteal', imageUrl: '/assets/cards/claude.png' },
+  { catalogId: 46, name: 'Midjourney', mana: 4, attack: 6, health: 3, ability: 'charge', imageUrl: '/assets/cards/midjourney.png' },
+  { catalogId: 47, name: 'Gemini', mana: 6, attack: 7, health: 6, ability: 'ward', imageUrl: '/assets/cards/gemini.png' },
+  { catalogId: 48, name: 'DeepSeek', mana: 3, attack: 4, health: 3, ability: 'venom', imageUrl: '/assets/cards/deepseek.png' },
+  { catalogId: 49, name: 'Docker', mana: 4, attack: 3, health: 7, type: 'taunt', imageUrl: '/assets/cards/docker.png' },
+  { catalogId: 50, name: 'Python', mana: 3, attack: 3, health: 4, ability: 'venom', imageUrl: '/assets/cards/python.png' },
+  { catalogId: 51, name: 'Git', mana: 1, attack: 1, health: 2, ability: 'charge', imageUrl: '/assets/cards/git.png' },
 ]

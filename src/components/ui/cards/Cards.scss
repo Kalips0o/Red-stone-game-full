@@ -1,5 +1,6 @@
 .card-root {
   container-type: inline-size;
+  aspect-ratio: 836 / 1194;
 }
 
 .mana,
@@ -53,11 +54,11 @@
 /* Sits exactly on the medallion painted in the corner of every card. */
 .card-mark {
   position: absolute;
-  top: 8.8%;
-  left: 88.3%;
+  top: 7.8%;
+  left: 86.9%;
   display: grid;
   place-items: center;
-  width: 17%;
+  width: 18.4%;
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   border: 1px solid currentcolor;
