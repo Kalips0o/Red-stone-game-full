@@ -117,6 +117,7 @@ export const api = {
       body: JSON.stringify({ relicIds }),
     }),
   room: (code: string) => request<RoomPreview>(`/api/rooms/${encodeURIComponent(code)}`),
+  socketToken: () => request<{ token: string }>('/api/auth/socket-token'),
 }
 
 /** Mirrors `firstClearShards` in `server/src/progression/progression.ts`. */

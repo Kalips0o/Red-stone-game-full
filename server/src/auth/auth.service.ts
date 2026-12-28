@@ -78,7 +78,7 @@ export class AuthService {
     }
   }
 
-  private signToken(userId: string, username: string) {
+  signToken(userId: string, username: string) {
     return this.jwtService.signAsync({ sub: userId, username })
   }
 }

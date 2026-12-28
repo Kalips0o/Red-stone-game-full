@@ -58,6 +58,12 @@ export class AuthController {
     return { user: await this.usersService.findById(user.sub) }
   }
 
+  @Get('socket-token')
+  @UseGuards(JwtAuthGuard)
+  async socketToken(@CurrentUser() user: JwtPayload) {
+    return { token: await this.authService.signToken(user.sub, user.username) }
+  }
+
   private setAuthCookie(response: Response, token: string) {
     response.cookie(COOKIE_NAME, token, {
       ...authCookieOptions(),

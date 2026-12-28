@@ -5,6 +5,10 @@
       "destination": "https://red-stone-game-full-production.up.railway.app/api/:path*"
     },
     {
+      "source": "/socket.io",
+      "destination": "https://red-stone-game-full-production.up.railway.app/socket.io"
+    },
+    {
       "source": "/socket.io/:path*",
       "destination": "https://red-stone-game-full-production.up.railway.app/socket.io/:path*"
     },

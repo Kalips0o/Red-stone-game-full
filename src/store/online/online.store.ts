@@ -1,7 +1,7 @@
 import { io, type Socket } from 'socket.io-client'
 import { create } from 'zustand'
 import { socketUrl } from '@/api/base-url'
-import type { MatchReward } from '@/api/client'
+import { api, type MatchReward } from '@/api/client'
 import { EnumTypeCard } from '@/card.types'
 import type { IGameCard, IGameStore, TPlayer } from '@/store/game/game.types'
 import type { OnlineCard, OnlineView } from './online.types'
@@ -192,12 +192,22 @@ export const useOnlineStore = create<OnlineStore>((set, get) => {
     const socket = io(socketUrl(), {
       withCredentials: true,
       transports: ['websocket', 'polling'],
+      auth: (cb) => {
+        void api
+          .socketToken()
+          .then(({ token }) => cb({ token }))
+          .catch(() => cb({}))
+      },
     })
 
     socket.on('connect', () => {
+      set({ error: null })
       if (seatRequest) {
         socket.emit(seatRequest.event, seatRequest.payload)
       }
+    })
+    socket.on('connect_error', (err) => {
+      set({ error: err.message, queueStatus: 'idle' })
     })
     socket.on('queue:waiting', () => set({ queueStatus: 'waiting', error: null }))
     socket.on('queue:left', () => set({ queueStatus: 'idle' }))
