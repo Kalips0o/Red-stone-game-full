@@ -2,11 +2,13 @@ import React from 'react';
 import type { ICard } from '@/card.types';
 import type { IGameCard } from '@/store/game/game.types';
 import { ABILITIES, getAbility } from '@/constants/game/abilities.constants';
+import { getCardDescription, getCardLabel } from '@/i18n/cards.i18n';
 import { useI18n } from '@/i18n/use-i18n';
 import './Cards.scss';
 import { motion } from 'framer-motion';
 
 type CardStatsProps = Pick<ICard | IGameCard, 'imageUrl' | 'type' | 'ability'> & {
+  name?: string;
   mana?: number;
   attack?: number;
   health?: number;
@@ -44,6 +46,7 @@ const statsVariants = {
 };
 
 export const Card: React.FC<CardStatsProps> = ({ 
+  name,
   mana, 
   attack, 
   health, 
@@ -54,17 +57,20 @@ export const Card: React.FC<CardStatsProps> = ({
   isHovered = false,
   isOnBoard = false
 }) => {
-  const { t } = useI18n();
+  const { language, t } = useI18n();
+  const displayName = name ? getCardLabel(name) : undefined;
+  const description = name ? getCardDescription(name, language) : undefined;
   const manaHint = mana !== undefined ? `${t('mana')}: ${mana}` : undefined;
   const attackHint = attack !== undefined ? `${t('attack')}: ${attack}` : undefined;
   const healthHint = health !== undefined ? `${t('health')}: ${health}` : undefined;
 
   const abilityId = getAbility({ type, ability });
   const mark = abilityId ? ABILITIES[abilityId] : null;
+  const isLongName = displayName !== undefined && displayName.length >= 9;
 
   return (
     <motion.div 
-      className='relative w-full h-full overflow-hidden rounded-lg'
+      className='card-root relative w-full h-full overflow-hidden rounded-lg'
       variants={cardContainerVariants}
       initial="initial"
       animate="animate"
@@ -72,7 +78,7 @@ export const Card: React.FC<CardStatsProps> = ({
     >
       <img 
         src={imageUrl} 
-        alt='cover' 
+        alt={displayName ?? 'cover'} 
         className='absolute top-0 left-0 w-full h-full object-cover'
       />
       <motion.div 
@@ -113,6 +119,19 @@ export const Card: React.FC<CardStatsProps> = ({
         {mark && (
           <div className='card-mark' style={{ color: mark.color }} role='img' aria-label={t(mark.name)}>
             <mark.Icon strokeWidth={2.6} />
+          </div>
+        )}
+        {displayName && (
+          <div className={`card-name${isLongName ? ' card-name--long' : ''}`}>
+            {displayName}
+          </div>
+        )}
+        {(description || mark) && mana !== undefined && (
+          <div
+            className={`card-ability${isInHand ? ' card-ability--hand' : ''} ${abilityId ? `card-ability--${abilityId}` : 'card-ability--plain'}`}
+          >
+            {mark && <strong>{t(mark.name)}</strong>}
+            {description && <span>{description}</span>}
           </div>
         )}
       </motion.div>

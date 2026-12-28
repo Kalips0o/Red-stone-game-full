@@ -120,17 +120,14 @@
 .rules-card-art {
   position: relative;
   width: 168px;
-}
-
-.rules-card-demo img {
-  width: 168px;
-  height: auto;
+  aspect-ratio: 836 / 1194;
   border-radius: 10px;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
 }
 
 .rules-callout {
   position: absolute;
+  z-index: 25;
   padding: 2px 7px;
   border-radius: 999px;
   background: rgba(20, 6, 10, 0.88);
@@ -273,8 +270,7 @@
     grid-template-columns: 1fr;
   }
 
-  .rules-card-art,
-  .rules-card-demo img {
+  .rules-card-art {
     width: min(168px, 70vw);
   }
 

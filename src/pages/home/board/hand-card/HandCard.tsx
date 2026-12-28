@@ -81,6 +81,7 @@ export function HandCard({
       )}
     
       <Card
+        name={isHided ? undefined : card.name}
         mana={isOpponent ? undefined : card.mana}
         attack={isOpponent ? undefined : card.attack}
         health={isOpponent ? undefined : card.health}

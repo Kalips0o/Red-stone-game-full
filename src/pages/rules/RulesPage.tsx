@@ -1,15 +1,19 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/button/Button'
+import { Card } from '@/components/ui/cards/Card'
 import { Heading } from '@/components/ui/heading/Heading'
 import { LeaveBattleDialog } from '@/components/ui/leave-battle/LeaveBattleDialog'
 import { abandonBattle, useBattleSession } from '@/hooks/use-battle-session'
 import { ABILITIES } from '@/constants/game/abilities.constants'
+import { CARDS } from '@/constants/game/cards.constants'
 import { POWER_COST } from '@/constants/game/powers.constants'
 import { useI18n } from '@/i18n/use-i18n'
 import { useGameStore } from '@/store/game/game.store'
 import { usePauseStore } from '@/store/pause.store'
 import './rules.scss'
+
+const DEMO_CARD = CARDS.find((card) => card.name === 'React') ?? CARDS[0]
 
 const SECTIONS = [
   ['goal', 'rulesGoal'],
@@ -88,7 +92,7 @@ export function RulesPage() {
           <p>{t('rulesCardsText')}</p>
           <div className="rules-card-demo">
             <div className="rules-card-art">
-              <img src="/assets/cards/react.png" alt="" />
+              <Card {...DEMO_CARD} />
               <span className="rules-callout rules-callout--mana">{t('mana')}</span>
               <span className="rules-callout rules-callout--attack">{t('attack')}</span>
               <span className="rules-callout rules-callout--health">{t('health')}</span>

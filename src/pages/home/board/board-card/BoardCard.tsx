@@ -128,6 +128,7 @@ export function BoardCard({ card, isPlayerSide }: Props) {
       onMouseLeave={() => setIsHovered(false)}
     >
       <Card
+        name={card.name}
         mana={card.mana}
         attack={card.attack}
         health={card.health}
