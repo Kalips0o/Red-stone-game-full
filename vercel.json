@@ -1,10 +1,5 @@
 {
-  "routes": [
-    { "src": "/manifest.webmanifest", "dest": "/manifest.webmanifest" },
-    { "src": "/sw.js", "dest": "/sw.js" },
-    { "src": "/registerSW.js", "dest": "/registerSW.js" },
-    { "src": "/workbox-(.+)\\.js", "dest": "/workbox-$1.js" },
-    { "handle": "filesystem" },
-    { "src": "/(.*)", "dest": "/index.html" }
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

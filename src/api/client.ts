@@ -1,3 +1,5 @@
+import { apiUrl } from './base-url'
+
 export interface AuthUser {
   id: string
   email: string
@@ -62,7 +64,7 @@ export interface MatchHistoryItem {
 }
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const response = await fetch(path, {
+  const response = await fetch(apiUrl(path), {
     credentials: 'include',
     cache: 'no-store',
     headers: {

@@ -14,6 +14,7 @@ import { LoginDto } from './dto/login.dto'
 import { RegisterDto } from './dto/register.dto'
 import { JwtAuthGuard } from './jwt-auth.guard'
 import type { JwtPayload } from './auth.types'
+import { authCookieOptions } from './cookie-options'
 
 const COOKIE_NAME = 'access_token'
 const COOKIE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000
@@ -47,7 +48,7 @@ export class AuthController {
 
   @Post('logout')
   logout(@Res({ passthrough: true }) response: Response) {
-    response.clearCookie(COOKIE_NAME, this.cookieOptions())
+    response.clearCookie(COOKIE_NAME, authCookieOptions())
     return { ok: true }
   }
 
@@ -59,17 +60,8 @@ export class AuthController {
 
   private setAuthCookie(response: Response, token: string) {
     response.cookie(COOKIE_NAME, token, {
-      ...this.cookieOptions(),
+      ...authCookieOptions(),
       maxAge: COOKIE_MAX_AGE_MS,
     })
-  }
-
-  private cookieOptions() {
-    return {
-      httpOnly: true,
-      sameSite: 'lax' as const,
-      secure: false,
-      path: '/',
-    }
   }
 }

@@ -1,0 +1,9 @@
+const apiBaseUrl = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
+
+export function apiUrl(path: string) {
+	return `${apiBaseUrl}${path}`
+}
+
+export function socketUrl() {
+	return apiBaseUrl || undefined
+}

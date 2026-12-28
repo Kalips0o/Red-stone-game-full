@@ -14,6 +14,7 @@ import { JwtPayload } from '../auth/auth.types'
 import { MatchesService } from '../matches/matches.service'
 import { UsersService } from '../users/users.service'
 import { GameService, RoomError, type QueuedPlayer } from './game.service'
+import { clientOrigins } from '../config/origins'
 
 interface AuthedSocket extends Socket {
   data: {
@@ -23,7 +24,7 @@ interface AuthedSocket extends Socket {
 
 @WebSocketGateway({
   cors: {
-    origin: process.env.CLIENT_ORIGIN ?? 'http://localhost:5173',
+    origin: clientOrigins(),
     credentials: true,
   },
 })

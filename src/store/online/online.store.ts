@@ -1,5 +1,6 @@
 import { io, type Socket } from 'socket.io-client'
 import { create } from 'zustand'
+import { socketUrl } from '@/api/base-url'
 import type { MatchReward } from '@/api/client'
 import { EnumTypeCard } from '@/card.types'
 import type { IGameCard, IGameStore, TPlayer } from '@/store/game/game.types'
@@ -188,7 +189,7 @@ export const useOnlineStore = create<OnlineStore>((set, get) => {
       return
     }
 
-    const socket = io({
+    const socket = io(socketUrl(), {
       withCredentials: true,
       transports: ['websocket'],
     })

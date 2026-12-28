@@ -12,10 +12,17 @@ import { JwtAuthGuard } from './jwt-auth.guard'
     JwtModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
-      useFactory: (config: ConfigService) => ({
-        secret: config.get<string>('JWT_SECRET') ?? 'redstone-dev-secret',
-        signOptions: { expiresIn: '7d' },
-      }),
+      useFactory: (config: ConfigService) => {
+        const secret = config.get<string>('JWT_SECRET')
+        if (!secret && process.env.NODE_ENV === 'production') {
+          throw new Error('JWT_SECRET is required in production')
+        }
+
+        return {
+          secret: secret ?? 'redstone-dev-secret',
+          signOptions: { expiresIn: '7d' },
+        }
+      },
     }),
   ],
   controllers: [AuthController],
