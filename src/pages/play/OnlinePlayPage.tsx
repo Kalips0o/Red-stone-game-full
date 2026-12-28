@@ -42,6 +42,7 @@ export function OnlinePlayPage() {
     isGameOver,
   } = useOnlineStore()
   const [showResult, setShowResult] = useState(false)
+  const [showInviteFallback, setShowInviteFallback] = useState(false)
   const hideNotice = useNotificationStore((state) => state.hide)
   const showNotice = useNotificationStore((state) => state.show)
   const resume = usePauseStore((state) => state.resume)
@@ -145,6 +146,15 @@ export function OnlinePlayPage() {
   }, [applyReward, reward])
 
   useEffect(() => {
+    if (isFriendsParty || isThisVisit || queueStatus !== 'waiting') {
+      setShowInviteFallback(false)
+      return undefined
+    }
+    const timer = window.setTimeout(() => setShowInviteFallback(true), 12000)
+    return () => window.clearTimeout(timer)
+  }, [isFriendsParty, isThisVisit, queueStatus])
+
+  useEffect(() => {
     if (!isThisVisit || !isGameOver) {
       setShowResult(false)
       return undefined
@@ -181,7 +191,10 @@ export function OnlinePlayPage() {
           {isFriendsParty && !roomError && (
             <p className="lobby-meta">{t('tableCode')}: <strong>{roomCode}</strong></p>
           )}
-          {!isFriendsParty && (
+          {!isFriendsParty && queueStatus === 'waiting' && (
+            <p className="lobby-meta">{t('searchingHint')}</p>
+          )}
+          {!isFriendsParty && showInviteFallback && (
             <>
               <p className="lobby-meta">{t('queueInviteHint')}</p>
               <Button variant="secondary" onClick={() => navigate('/friends')}>
