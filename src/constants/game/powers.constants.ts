@@ -1,6 +1,8 @@
 import type { HeroId } from './characters.constants'
 
 export const POWER_COST = 2
+/** Stable Build heals every turn otherwise, so a match only allows a few casts. */
+export const STABLE_BUILD_USES = 3
 
 export type HeroPowerId = HeroId
 export type OpponentPowerId =
@@ -29,8 +31,8 @@ export const HERO_POWERS: Record<HeroPowerId, BattlePower> = {
     id: 'astra',
     name: 'Стабильный билд',
     nameEn: 'Stable Build',
-    hint: 'Верни 3 здоровья. Мидл лечит тех, кто не суетится.',
-    hintEn: 'Restore 3 health. A middle heals those who do not rush.',
+    hint: 'Верни 3 здоровья. Мидл лечит тех, кто не суетится. Три раза за бой.',
+    hintEn: 'Restore 3 health. A middle heals those who do not rush. Three times per battle.',
   },
   mira: {
     id: 'mira',
@@ -140,6 +142,10 @@ export function getHeroPower(heroId?: string | null): BattlePower {
     return HERO_POWERS[heroId as HeroPowerId]
   }
   return HERO_POWERS.astra
+}
+
+export function getHeroPowerMatchLimit(heroId?: string | null) {
+  return getHeroPower(heroId).id === 'astra' ? STABLE_BUILD_USES : null
 }
 
 export function getOpponentPower(stageId?: number): BattlePower {

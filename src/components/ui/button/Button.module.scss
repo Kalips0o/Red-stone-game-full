@@ -1,64 +1,60 @@
 .button {
   position: relative;
-  padding: 0.85rem 1.25rem;
-  border-radius: 14px;
-  border: 1px solid rgba(250, 204, 21, 0.55);
-  background:
-    linear-gradient(180deg, #f6d27a 0%, #c9841a 48%, #8a4b0d 100%);
-  color: #2a1604;
-  font-weight: 800;
-  font-size: 1.05rem;
-  letter-spacing: 0.03em;
-  text-shadow: 0 1px 0 rgba(255, 236, 179, 0.35);
-  box-shadow:
-    0 8px 18px rgba(0, 0, 0, 0.35),
-    inset 0 1px 0 rgba(255, 248, 220, 0.55),
-    inset 0 -3px 0 rgba(90, 40, 8, 0.35);
+  padding: 0.72rem 1.4rem;
+  border-radius: 10px;
+  border: 1px solid #ffdc98;
+  background: linear-gradient(180deg, #f2523c, #b8141c 55%, #7c0a16);
+  color: #fff6df;
+  font: 400 1.22rem / 1.2 Forum, Georgia, serif;
+  text-shadow: 0 1px 3px #4d040c;
+  box-shadow: inset 0 1px 0 #ffc6a0, inset 0 -6px 14px #4d040c80, 0 6px 16px #0c020599;
   transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
 
   &:hover,
   &.active {
-    filter: brightness(1.08);
+    filter: brightness(1.12);
     transform: translateY(-1px);
-    box-shadow:
-      0 10px 22px rgba(0, 0, 0, 0.4),
-      0 0 18px rgba(250, 204, 21, 0.22),
-      inset 0 1px 0 rgba(255, 248, 220, 0.6);
+    box-shadow: inset 0 1px 0 #ffc6a0, inset 0 -6px 14px #4d040c80, 0 9px 20px #0c0205b3, 0 0 24px #ff4a2a80;
     cursor: url('/assets/cursors/Cursor.cur'), pointer;
   }
 
+  &:focus-visible {
+    outline: 2px solid #ffe4ab;
+    outline-offset: 3px;
+  }
+
   &.secondary {
-    color: #fde68a;
-    border-color: rgba(250, 204, 21, 0.38);
-    background:
-      linear-gradient(180deg, rgba(92, 48, 16, 0.95), rgba(28, 16, 12, 0.96));
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
-    box-shadow:
-      0 8px 16px rgba(0, 0, 0, 0.32),
-      inset 0 1px 0 rgba(255, 236, 179, 0.12);
+    color: #ffe4c0;
+    border-color: #e8ba7180;
+    background: linear-gradient(180deg, #45191df2, #210b10f7);
+    text-shadow: 0 1px 2px #0a0204;
+    box-shadow: inset 0 1px 0 #ffe4ab1f, 0 5px 12px #0a020466;
 
     &:hover,
     &.active {
-      color: #fef3c7;
-      border-color: rgba(250, 204, 21, 0.7);
+      color: #fff6df;
+      border-color: #ffdc98;
     }
   }
 
   &.gray {
-    color: #e5e7eb;
-    border-color: rgba(148, 163, 184, 0.35);
-    background:
-      linear-gradient(180deg, rgba(55, 65, 81, 0.95), rgba(17, 24, 39, 0.96));
+    color: #ecd3c1;
+    border-color: #e8ba7147;
+    background: #1a0a0f99;
     text-shadow: none;
-    box-shadow:
-      0 8px 16px rgba(0, 0, 0, 0.28),
-      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    box-shadow: none;
 
     &:hover {
       color: #fff;
+      border-color: #e8ba7199;
     }
   }
 
+  &:disabled {
+    filter: grayscale(0.6) brightness(0.8);
+    cursor: not-allowed;
+    transform: none;
+  }
   &.start {
     height: 5rem;
     width: 5rem;

@@ -1,5 +1,7 @@
 import { create } from 'zustand'
 import { api, type AuthUser, type MatchReward } from '@/api/client'
+import type { RelicId } from '@/constants/game/relics.constants'
+import { useOnlineStore } from '@/store/online/online.store'
 
 interface AuthStore {
   user: AuthUser | null
@@ -9,6 +11,8 @@ interface AuthStore {
   login: (email: string, password: string) => Promise<void>
   register: (email: string, username: string, password: string) => Promise<void>
   logout: () => Promise<void>
+  buyRelic: (relicId: RelicId) => Promise<void>
+  equipRelics: (relicIds: RelicId[]) => Promise<void>
   applyReward: (reward: MatchReward) => void
 }
 
@@ -40,7 +44,19 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
 
   logout: async () => {
     await api.logout()
+    // The socket was opened with the old account's cookie.
+    useOnlineStore.getState().disconnect()
     set({ user: null })
+  },
+
+  buyRelic: async (relicId) => {
+    const { user } = await api.buyRelic(relicId)
+    set({ user })
+  },
+
+  equipRelics: async (relicIds) => {
+    const { user } = await api.equipRelics(relicIds)
+    set({ user })
   },
 
   applyReward: (reward) => {
@@ -56,6 +72,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
         xp: reward.xp,
         wins: reward.wins,
         losses: reward.losses,
+        shards: reward.shards,
         campaignCleared: reward.campaignCleared ?? user.campaignCleared,
       },
     })

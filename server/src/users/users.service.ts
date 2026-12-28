@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common'
 import { PrismaService } from '../prisma/prisma.service'
 
-const publicUserSelect = {
+export const publicUserSelect = {
   id: true,
   email: true,
   username: true,
@@ -10,6 +10,9 @@ const publicUserSelect = {
   wins: true,
   losses: true,
   campaignCleared: true,
+  shards: true,
+  relics: true,
+  equippedRelics: true,
   createdAt: true,
 } as const
 

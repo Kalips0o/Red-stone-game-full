@@ -8,7 +8,6 @@ export interface FriendCharacter {
   id: FriendId
   nameKey: 'friendMage' | 'friendRogue' | 'friendSmith' | 'friendMargo'
   gender: FriendGender
-  ready: boolean
   heroId: HeroId
   title: string
   role: string
@@ -30,7 +29,6 @@ export const FRIEND_CHARACTERS: FriendCharacter[] = [
     id: 'mage',
     nameKey: 'friendMage',
     gender: 'female',
-    ready: true,
     heroId: 'astra',
     title: 'Мидл',
     role: 'Баланс',
@@ -51,7 +49,6 @@ export const FRIEND_CHARACTERS: FriendCharacter[] = [
     id: 'rogue',
     nameKey: 'friendRogue',
     gender: 'male',
-    ready: false,
     heroId: 'kai',
     title: 'Джуниор',
     role: 'Натиск',
@@ -72,7 +69,6 @@ export const FRIEND_CHARACTERS: FriendCharacter[] = [
     id: 'smith',
     nameKey: 'friendSmith',
     gender: 'male',
-    ready: true,
     heroId: 'bran',
     title: 'Лид',
     role: 'Оборона',
@@ -93,7 +89,6 @@ export const FRIEND_CHARACTERS: FriendCharacter[] = [
     id: 'margo',
     nameKey: 'friendMargo',
     gender: 'female',
-    ready: false,
     heroId: 'mira',
     title: 'Сеньор',
     role: 'Живучесть',

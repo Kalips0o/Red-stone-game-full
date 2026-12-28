@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import { Button } from '@/components/ui/button/Button'
 import { Heading } from '@/components/ui/heading/Heading'
 import { useI18n } from '@/i18n/use-i18n'
@@ -11,7 +12,7 @@ interface Props {
 export function LeaveBattleDialog({ onConfirm, onCancel }: Props) {
   const { t } = useI18n()
 
-  return (
+  return createPortal(
     <div className="leave-battle" role="dialog" aria-modal="true" aria-labelledby="leave-battle-title">
       <div className="leave-battle__card">
         <div id="leave-battle-title">
@@ -23,6 +24,7 @@ export function LeaveBattleDialog({ onConfirm, onCancel }: Props) {
           <Button variant="secondary" onClick={onCancel}>{t('leaveBattleCancel')}</Button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

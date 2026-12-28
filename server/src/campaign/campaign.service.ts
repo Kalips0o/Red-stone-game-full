@@ -54,22 +54,12 @@ export class CampaignService {
     }
   }
 
+  /** True only for the first victory over the stage: the bounty is paid once. */
   async markCleared(userId: string, stageId: number) {
-    const user = await this.prisma.user.findUniqueOrThrow({
-      where: { id: userId },
-      select: { campaignCleared: true },
-    })
-
-    if (stageId <= user.campaignCleared) {
-      return user.campaignCleared
-    }
-
-    const updated = await this.prisma.user.update({
-      where: { id: userId },
+    const { count } = await this.prisma.user.updateMany({
+      where: { id: userId, campaignCleared: { lt: stageId } },
       data: { campaignCleared: stageId },
-      select: { campaignCleared: true },
     })
-
-    return updated.campaignCleared
+    return count > 0
   }
 }

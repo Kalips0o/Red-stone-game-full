@@ -13,6 +13,7 @@ import {
   type HeroId,
   type PlayerCharacter,
 } from '@/constants/game/characters.constants'
+import { getHeroPower } from '@/constants/game/powers.constants'
 import { localizeHero } from '@/i18n/heroes.i18n'
 import { useI18n } from '@/i18n/use-i18n'
 import { useHeroStore } from '@/store/hero/hero.store'
@@ -55,8 +56,9 @@ function HeroStat({
 }
 
 function HeroSpotlight({ hero }: { hero: PlayerCharacter }) {
-  const { t } = useI18n()
+  const { language, t } = useI18n()
   const RoleIcon = ROLE_ICONS[hero.id]
+  const power = getHeroPower(hero.id)
 
   const formatBonus = (value: number, kind: 'health' | 'mana') => {
     if (value === 0) {
@@ -87,6 +89,10 @@ function HeroSpotlight({ hero }: { hero: PlayerCharacter }) {
         <p className="hero-spotlight__title">{hero.title}</p>
         <p className="hero-spotlight__quote">«{hero.quote}»</p>
         <p className="hero-spotlight__lore">{hero.description}</p>
+        <p className="hero-spotlight__power">
+          <strong>{t('heroPower')}: {language === 'en' ? power.nameEn : power.name}.</strong>{' '}
+          {language === 'en' ? power.hintEn : power.hint}
+        </p>
         <div className="hero-spotlight__stats">
           <HeroStat label={t('health')} value={hero.health} max={MAX_HEALTH_SCALE} tone="health" />
           <HeroStat label={t('mana')} value={hero.maxMana} max={MAX_MANA_SCALE} tone="mana" />
@@ -206,7 +212,7 @@ export function HeroSelectPage() {
               navigate(destination)
             }}
           >
-            {destination.startsWith('/play') ? t('toFirstDuel') : destination === '/campaign' ? t('campaign') : selected ? t('toLobbyAs', { name: selected.name }) : t('toLobby')}
+            {destination.startsWith('/play') ? t('toFirstDuel') : destination === '/campaign' ? t('campaign') : destination !== '/lobby' ? t('next') : selected ? t('toLobbyAs', { name: selected.name }) : t('toLobby')}
           </Button>
           <Button variant="secondary" onClick={() => navigate('/')}>
             {t('back')}

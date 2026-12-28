@@ -1,3 +1,5 @@
+import { api } from '@/api/client'
+import { useAuthStore } from '@/store/auth/auth.store'
 import { useGameStore } from '@/store/game/game.store'
 import { useMatchModeStore } from '@/store/match-mode.store'
 import { useOnlineStore } from '@/store/online/online.store'
@@ -25,6 +27,13 @@ export function abandonBattle() {
   if (mode === 'online') {
     useOnlineStore.getState().surrender()
   } else {
+    const { isGameStarted, isGameOver, stageId } = useGameStore.getState()
+    const user = useAuthStore.getState().user
+    if (user && isGameStarted && !isGameOver) {
+      void api.recordPve(false, stageId || undefined)
+        .then(({ reward }) => useAuthStore.getState().applyReward(reward))
+        .catch(() => undefined)
+    }
     useGameStore.getState().abandonGame()
   }
   useNotificationStore.getState().hide()

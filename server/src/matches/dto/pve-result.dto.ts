@@ -1,4 +1,5 @@
 import { IsBoolean, IsInt, IsOptional, Max, Min } from 'class-validator'
+import { MAX_CAMPAIGN_STAGE } from '../../campaign/campaign.stages'
 
 export class PveResultDto {
   @IsBoolean()
@@ -7,6 +8,6 @@ export class PveResultDto {
   @IsOptional()
   @IsInt()
   @Min(1)
-  @Max(9)
+  @Max(MAX_CAMPAIGN_STAGE)
   stageId?: number
 }

@@ -122,8 +122,10 @@
   font-size: .8rem;
   font-weight: 800;
 }
-.duel-atlas__launch { background: linear-gradient(130deg, #ffe2aa, #ed9e63); color: #2a110b; }
-.duel-atlas__launch:hover:not(:disabled) { background: #ffdfa7; }
+.duel-atlas__copy > .duel-atlas__bounty { display: flex; align-items: center; gap: 9px; color: #ecd0bc; }
+.duel-atlas__bounty .shards { font-size: 1.15rem; }
+.duel-atlas__launch { min-height: 44px; padding: 4px 22px; border-color: #ffdc98; border-radius: 9px; background: linear-gradient(180deg, #f2523c, #b8141c 55%, #7c0a16); box-shadow: inset 0 1px 0 #ffc6a0, 0 6px 16px #0c020599; color: #fff6df; font: 400 1.15rem / 1 Forum, Georgia, serif; }
+.duel-atlas__launch:hover:not(:disabled) { filter: brightness(1.14); }
 .duel-atlas__launch:disabled { background: #201921; color: #d3b9ab; cursor: not-allowed; }
 .duel-atlas__back { margin-top: 12px; color: #efc88e; background: #100c10; }
 .duel-atlas__back:hover { background: #30201f; }

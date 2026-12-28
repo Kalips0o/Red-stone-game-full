@@ -1,20 +1,20 @@
 .leave-battle {
   position: fixed;
   inset: 0;
-  z-index: 120;
+  z-index: 200;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(7, 10, 24, 0.72);
+  background: #14060ae0;
 }
 
 .leave-battle__card {
   width: min(420px, 100%);
   padding: 24px 22px 20px;
   border-radius: 20px;
-  border: 1px solid rgba(250, 204, 21, 0.32);
-  background: linear-gradient(180deg, rgba(32, 18, 14, 0.96), rgba(10, 12, 24, 0.98));
+  border: 1px solid rgba(232, 186, 113, 0.32);
+  background: linear-gradient(180deg, #2a1016f2, #13070bf7);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
   display: flex;
   flex-direction: column;
@@ -28,7 +28,7 @@
 
 .leave-battle__card p {
   margin: 0;
-  color: #e5e7eb;
+  color: #f3e0d0;
   font-size: 0.92rem;
   line-height: 1.45;
 }

@@ -27,6 +27,9 @@ model User {
   wins         Int      @default(0)
   losses       Int      @default(0)
   campaignCleared Int   @default(0)
+  shards         Int      @default(0)
+  relics         String[] @default([])
+  equippedRelics String[] @default([])
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 

@@ -1,8 +1,9 @@
 import type { IGameStore, IHero, TPlayer } from "../game.types";
 import { drawCardsAction } from "./draw-cards";
+import { earlyBuildMana } from "./relics";
 import { useNotificationStore } from "@/store/notiffication/notification.store";
 
-const beginTurn = (hero: IHero, turn: number): IHero => {
+const beginTurn = (hero: IHero, turn: number, bonusMana = 0): IHero => {
   const deck = hero.deck.map((card) => ({
     ...card,
     isCanAttack: card.isOnBoard && !card.isFrozen,
@@ -11,7 +12,7 @@ const beginTurn = (hero: IHero, turn: number): IHero => {
 
   return {
     ...hero,
-    mana: Math.max(0, Math.min(turn, hero.maxMana) - (hero.manaDebt ?? 0)),
+    mana: Math.max(0, Math.min(turn, hero.maxMana) + bonusMana - (hero.manaDebt ?? 0)),
     manaDebt: 0,
     deck: drawCardsAction({ ...hero, deck }),
   };
@@ -44,7 +45,9 @@ export const endTurnAction = (state: IGameStore): Partial<IGameStore> => {
   return {
     ...state,
     currentTurn: newTurn,
-    player: isNewTurnPlayer ? beginTurn(state.player, turn) : finishTurn(state.player),
+    player: isNewTurnPlayer
+      ? beginTurn(state.player, turn, earlyBuildMana(state.relics, turn))
+      : finishTurn(state.player),
     opponent: isNewTurnPlayer ? finishTurn(state.opponent) : beginTurn(state.opponent, turn),
     turn,
     heroPowerUsed: isNewTurnPlayer ? false : state.heroPowerUsed,

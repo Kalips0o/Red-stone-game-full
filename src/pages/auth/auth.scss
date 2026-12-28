@@ -9,8 +9,8 @@
   justify-content: center;
   background:
     radial-gradient(circle at 22% 58%, rgba(185, 28, 28, 0.22), transparent 28%),
-    radial-gradient(circle at 78% 18%, rgba(250, 204, 21, 0.08), transparent 24%),
-    linear-gradient(rgba(7, 10, 24, 0.58), rgba(7, 10, 24, 0.84)),
+    radial-gradient(circle at 78% 18%, rgba(232, 186, 113, 0.08), transparent 24%),
+    linear-gradient(#14060a99, #14060ae0),
     url('/assets/start-dark-hall.png') center / cover;
   background-attachment: fixed;
   padding: 28px 20px;
@@ -35,9 +35,9 @@
 .campaign-card {
   width: min(640px, 100%);
   background:
-    linear-gradient(180deg, rgba(32, 18, 14, 0.94), rgba(10, 12, 24, 0.96));
-  border: 1px solid rgba(250, 204, 21, 0.38);
-  border-radius: 26px;
+    linear-gradient(180deg, #2a1016f2, #13070bf7);
+  border: 1px solid rgba(232, 186, 113, 0.38);
+  border-radius: 16px;
   padding: 30px 28px;
   display: flex;
   flex-direction: column;
@@ -78,10 +78,10 @@
 
 .auth-lore,
 .auth-card {
-  border-radius: 26px;
-  border: 1px solid rgba(250, 204, 21, 0.34);
+  border-radius: 16px;
+  border: 1px solid rgba(232, 186, 113, 0.34);
   background:
-    linear-gradient(180deg, rgba(28, 16, 14, 0.92), rgba(10, 12, 24, 0.94));
+    linear-gradient(180deg, #2a1016f2, #13070bf7);
   box-shadow:
     0 24px 60px rgba(0, 0, 0, 0.5),
     inset 0 1px 0 rgba(255, 236, 179, 0.08);
@@ -121,7 +121,7 @@
 
 .auth-kicker {
   margin: 0;
-  color: #facc15;
+  color: #f0b66a;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   font-size: 0.78rem;
@@ -129,7 +129,7 @@
 
 .auth-lore p,
 .auth-lore li {
-  color: #e5e7eb;
+  color: #f3e0d0;
   line-height: 1.5;
 }
 
@@ -151,19 +151,19 @@
   text-align: center;
   padding: 10px 12px;
   border-radius: 12px;
-  border: 1px solid rgba(250, 204, 21, 0.22);
-  color: #e5e7eb;
+  border: 1px solid rgba(232, 186, 113, 0.22);
+  color: #f3e0d0;
   background: rgba(255, 255, 255, 0.04);
 }
 
 .auth-tabs a.active {
   color: #1f1304;
-  background: linear-gradient(to right, #ca8a04, #facc15);
+  background: linear-gradient(to right, #d8862f, #f0b66a);
   border-color: transparent;
 }
 
 .auth-card input:focus {
-  outline: 2px solid rgba(250, 204, 21, 0.45);
+  outline: 2px solid rgba(232, 186, 113, 0.45);
   outline-offset: 1px;
 }
 
@@ -181,12 +181,12 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  color: #f8e7b0;
+  color: #ffe4c0;
   font-size: 0.9rem;
 }
 
 .auth-card input {
-  border: 1px solid rgba(250, 204, 21, 0.35);
+  border: 1px solid rgba(232, 186, 113, 0.35);
   background: rgba(255, 255, 255, 0.06);
   color: white;
   border-radius: 10px;
@@ -204,13 +204,13 @@
 .lobby-meta,
 .profile-meta {
   text-align: center;
-  color: #e5e7eb;
+  color: #f3e0d0;
 }
 
 .auth-switch a,
 .auth-back,
 .lobby-links a {
-  color: #facc15;
+  color: #f0b66a;
 }
 
 .lobby-actions,
@@ -241,7 +241,7 @@
   gap: 12px;
   padding: 10px 12px;
   border-radius: 12px;
-  border: 1px solid rgba(250, 204, 21, 0.22);
+  border: 1px solid rgba(232, 186, 113, 0.22);
   background: rgba(255, 255, 255, 0.04);
 }
 
@@ -259,12 +259,12 @@
 }
 
 .match-history-copy strong {
-  color: #f8e7b0;
+  color: #ffe4c0;
   font-size: 0.98rem;
 }
 
 .match-history-copy span {
-  color: #d1d5db;
+  color: #e3c8b6;
   font-size: 0.8rem;
 }
 
@@ -294,7 +294,7 @@
 .xp-bar span {
   display: block;
   height: 100%;
-  background: linear-gradient(to right, #ca8a04, #facc15);
+  background: linear-gradient(to right, #d8862f, #f0b66a);
 }
 
 .campaign-list {
@@ -311,23 +311,23 @@
   text-align: left;
   padding: 14px 16px;
   border-radius: 18px;
-  border: 1px solid rgba(250, 204, 21, 0.28);
+  border: 1px solid rgba(232, 186, 113, 0.28);
   background:
-    linear-gradient(90deg, rgba(120, 53, 15, 0.28), rgba(12, 14, 28, 0.55));
-  color: #f8e7b0;
+    linear-gradient(90deg, rgba(140, 28, 30, 0.28), #13070bf7);
+  color: #ffe4c0;
   transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .campaign-stage:hover:not(.locked) {
   transform: translateY(-3px) scale(1.01);
-  border-color: rgba(250, 204, 21, 0.7);
-  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.32), 0 0 22px rgba(250, 204, 21, 0.12);
+  border-color: rgba(232, 186, 113, 0.7);
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.32), 0 0 22px rgba(232, 186, 113, 0.12);
 }
 
 .campaign-stage--cave { box-shadow: inset 3px 0 0 #84cc16; }
 .campaign-stage--pipeline { box-shadow: inset 3px 0 0 #f97316; }
 .campaign-stage--grove { box-shadow: inset 3px 0 0 #38bdf8; }
-.campaign-stage--storm { box-shadow: inset 3px 0 0 #facc15; }
+.campaign-stage--storm { box-shadow: inset 3px 0 0 #f0b66a; }
 .campaign-stage--deadline { box-shadow: inset 3px 0 0 #a78bfa; }
 .campaign-stage--palace { box-shadow: inset 3px 0 0 #93c5fd; }
 .campaign-stage--roses { box-shadow: inset 3px 0 0 #fb7185; }
@@ -337,7 +337,7 @@
 .campaign-stage span,
 .campaign-stage em,
 .campaign-stage-desc {
-  color: #e5e7eb;
+  color: #f3e0d0;
   font-style: normal;
   font-size: 0.85rem;
 }
@@ -392,12 +392,12 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  color: #f8e7b0;
+  color: #ffe4c0;
   font-size: 0.9rem;
 }
 
 .guest-name-label input {
-  border: 1px solid rgba(250, 204, 21, 0.35);
+  border: 1px solid rgba(232, 186, 113, 0.35);
   background: rgba(255, 255, 255, 0.06);
   color: white;
   border-radius: 10px;
@@ -408,12 +408,12 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  color: #f8e7b0;
+  color: #ffe4c0;
   font-size: 0.9rem;
 }
 
 .settings-label select {
-  border: 1px solid rgba(250, 204, 21, 0.35);
+  border: 1px solid rgba(232, 186, 113, 0.35);
   background: rgba(255, 255, 255, 0.06);
   color: white;
   border-radius: 10px;
@@ -424,14 +424,14 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #f8e7b0;
+  color: #ffe4c0;
   font-size: 0.95rem;
 }
 
 .settings-toggle input {
   width: 18px;
   height: 18px;
-  accent-color: #facc15;
+  accent-color: #f0b66a;
 }
 
 .welcome-card {
@@ -445,7 +445,7 @@
   padding: 10px 12px;
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(250, 204, 21, 0.22);
+  border: 1px solid rgba(232, 186, 113, 0.22);
 }
 
 .welcome-hero img {
@@ -458,11 +458,11 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  color: #f8e7b0;
+  color: #ffe4c0;
 }
 
 .welcome-hero span {
-  color: #e5e7eb;
+  color: #f3e0d0;
   font-size: 0.88rem;
 }
 

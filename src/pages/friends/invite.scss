@@ -1,10 +1,18 @@
-.invite-shell {
-  width: min(1120px, 100%);
+.invite-shell { width: min(1120px, 100%); }
+
+.invite-head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 16px;
+
+  img { width: 5.2rem; height: 5.2rem; object-fit: contain; filter: drop-shadow(0 8px 14px #0a0204); }
+  > div:first-child { grid-column: 1 / 3; }
+
+  h1 { margin: 0; color: #ffdf97; font: 400 clamp(1.5rem, 4vh, 2.3rem) / 1.08 Forum, Georgia, serif; text-align: left; text-wrap: balance; }
+  p { margin: 5px 0 0; color: #f0d6c2; font-size: 0.88rem; line-height: 1.4; }
 }
 
-.invite-shell .friends-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
+@media (max-width: 620px) {
+  .invite-head { grid-template-columns: auto 1fr; .lang-switch { grid-column: 1 / -1; } }
 }

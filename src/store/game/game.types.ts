@@ -1,5 +1,6 @@
 import type { ICard } from "@/card.types"
 import type { AiDifficulty } from "@/constants/game/campaign.constants"
+import type { RelicId } from "@/constants/game/relics.constants"
 
 export type TPlayer = 'player' | 'opponent'
 
@@ -37,8 +38,7 @@ export interface IGameFnStore {
 	attackCard: (attackerId: string, targetId: string) => void
 	attackHero: (attackerId: string) => void
 	useHeroPower: () => void
-	
-
+	useRelic: (relicId: RelicId) => void
 }
 
 export interface IGameStore extends IGameFnStore {
@@ -54,8 +54,13 @@ export interface IGameStore extends IGameFnStore {
 	opponentName: string
 	aiDifficulty: AiDifficulty
 	heroPowerUsed: boolean
+	/** Remaining Stable Build casts this battle. Other powers ignore the counter. */
+	heroPowerUsesLeft: number
 	opponentPowerUsed: boolean
 	rage: BossRage
+	/** Relics brought into this battle and the ones that have already worked. */
+	relics: RelicId[]
+	usedRelics: RelicId[]
 }
 
 export interface CardStatsProps {

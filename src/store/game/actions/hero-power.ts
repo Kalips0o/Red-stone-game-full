@@ -1,10 +1,13 @@
-import { POWER_COST, getHeroPower, getOpponentPower } from '@/constants/game/powers.constants'
+import { POWER_COST, getHeroPower, getHeroPowerMatchLimit, getOpponentPower } from '@/constants/game/powers.constants'
 import { getSelectedHero } from '@/store/hero/hero.store'
-import type { IGameCard, IGameStore } from '../game.types'
+import type { IGameStore } from '../game.types'
+import { damageBoard } from './damage-board'
 import { useDamageStore } from './damage.store'
 import { useSoundStore } from './hero-attack'
-import { boardOf, hitCard, replaceCard } from './combat'
 import { useOpponentLineStore } from './opponent-line.store'
+import { surviveWithBackup } from './relics'
+
+const HEAL_ONLY_POWERS = ['astra', 'bran']
 
 function heal(current: number, max: number, amount: number) {
   return Math.min(max, current + amount)
@@ -12,15 +15,6 @@ function heal(current: number, max: number, amount: number) {
 
 function hurtHero(health: number, amount: number) {
   return Math.max(0, health - amount)
-}
-
-function damageBoard(deck: IGameCard[], amount: number, onlyId?: string) {
-  return boardOf(deck).reduce((next, card) => {
-    if (onlyId && card.id !== onlyId) return next
-    const { card: hurt, dealt } = hitCard(card, amount)
-    useDamageStore.getState().addDamage(card.id, dealt)
-    return replaceCard(next, hurt)
-  }, deck)
 }
 
 function markGameOver(state: IGameStore): IGameStore {
@@ -31,10 +25,16 @@ function markGameOver(state: IGameStore): IGameStore {
 }
 
 export function canUseHeroPower(state: IGameStore) {
+  const heroId = getSelectedHero().id
+  const matchLimit = getHeroPowerMatchLimit(heroId)
+  const isWasted =
+    state.player.health >= state.player.maxHealth && HEAL_ONLY_POWERS.includes(heroId)
   return (
+    !isWasted &&
     !state.isGameOver &&
     state.currentTurn === 'player' &&
     !state.heroPowerUsed &&
+    (matchLimit === null || state.heroPowerUsesLeft > 0) &&
     state.player.mana >= POWER_COST &&
     state.player.health > 0 &&
     state.opponent.health > 0
@@ -65,12 +65,15 @@ export function applyHeroPower(state: IGameStore): IGameStore {
   } else if (power.id === 'bran') {
     player.health = heal(player.health, player.maxHealth, 4)
   }
+  useDamageStore.getState().addHeal('player', player.health - state.player.health)
 
+  const matchLimit = getHeroPowerMatchLimit(hero.id)
   return markGameOver({
     ...state,
     player,
     opponent,
     heroPowerUsed: true,
+    heroPowerUsesLeft: matchLimit === null ? state.heroPowerUsesLeft : state.heroPowerUsesLeft - 1,
   })
 }
 
@@ -128,10 +131,12 @@ export function applyOpponentPower(state: IGameStore): IGameStore {
     useSoundStore.getState().playPlayerScream()
   }
 
-  return markGameOver({
+  useDamageStore.getState().addHeal('opponent', opponent.health - state.opponent.health)
+
+  return surviveWithBackup(markGameOver({
     ...state,
     player,
     opponent,
     opponentPowerUsed: true,
-  })
+  }))
 }

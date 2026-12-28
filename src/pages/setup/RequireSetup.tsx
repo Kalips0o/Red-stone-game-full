@@ -10,14 +10,15 @@ export function RequireSetup({
   requireHero?: boolean
 }) {
   const location = useLocation()
+  const from = location.pathname + location.search
   const { needsName, needsHero } = useOnboarding()
 
   if (needsName) {
-    return <Navigate to="/setup/name" replace state={{ from: location.pathname }} />
+    return <Navigate to="/setup/name" replace state={{ from }} />
   }
 
   if (requireHero && needsHero) {
-    return <Navigate to="/setup/hero" replace state={{ from: location.pathname }} />
+    return <Navigate to="/setup/hero" replace state={{ from }} />
   }
 
   return children

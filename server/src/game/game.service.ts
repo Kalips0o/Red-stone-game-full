@@ -1,3 +1,4 @@
+import { randomInt } from 'node:crypto'
 import { Injectable } from '@nestjs/common'
 import {
   attackCard,
@@ -11,7 +12,7 @@ import {
 } from './engine/engine'
 import type { EngineState, PlayerView } from './engine/types'
 
-interface QueuedPlayer {
+export interface QueuedPlayer {
   userId: string
   username: string
   heroId: string
@@ -21,6 +22,28 @@ interface QueuedPlayer {
 interface LiveMatch {
   state: EngineState
   sockets: Record<string, string>
+  isFriendly: boolean
+}
+
+/** A private table for two. It outlives the duel, so the same link works for a rematch. */
+interface Room {
+  code: string
+  hostName: string
+  hostHeroId: string
+  members: Set<string>
+  waiting: QueuedPlayer | null
+  touchedAt: number
+}
+
+// No look-alikes such as 0/O and 1/I: the code can be dictated aloud.
+const ROOM_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+const ROOM_CODE_LENGTH = 6
+const ROOM_LIFETIME_MS = 3 * 60 * 60 * 1000
+
+export class RoomError extends Error {
+  constructor(readonly reason: 'not-found' | 'full') {
+    super(reason)
+  }
 }
 
 @Injectable()
@@ -28,12 +51,98 @@ export class GameService {
   private readonly queue: QueuedPlayer[] = []
   private readonly matches = new Map<string, LiveMatch>()
   private readonly userMatch = new Map<string, string>()
+  private readonly rooms = new Map<string, Room>()
+
+  createRoom(player: QueuedPlayer) {
+    this.assertFree(player.userId)
+    this.dropStaleRooms()
+    this.removeFromQueue(player.userId)
+    this.leaveRooms(player.userId)
+
+    const code = this.newRoomCode()
+    this.rooms.set(code, {
+      code,
+      hostName: player.username,
+      hostHeroId: player.heroId,
+      members: new Set([player.userId]),
+      waiting: player,
+      touchedAt: Date.now(),
+    })
+    return code
+  }
+
+  /** Returns the pair once both seats are taken, or null while the first player waits. */
+  enterRoom(rawCode: string, player: QueuedPlayer) {
+    this.assertFree(player.userId)
+    this.dropStaleRooms()
+    const room = this.rooms.get(rawCode.toUpperCase())
+    if (!room) {
+      throw new RoomError('not-found')
+    }
+    if (!room.members.has(player.userId) && room.members.size >= 2) {
+      throw new RoomError('full')
+    }
+
+    this.removeFromQueue(player.userId)
+    this.leaveRooms(player.userId)
+    room.members.add(player.userId)
+    room.touchedAt = Date.now()
+
+    const opponent = room.waiting
+    if (!opponent) {
+      room.waiting = player
+      return null
+    }
+    room.waiting = null
+    return { opponent, player }
+  }
+
+  leaveRooms(userId: string) {
+    for (const room of this.rooms.values()) {
+      if (room.waiting?.userId === userId) {
+        room.waiting = null
+      }
+    }
+  }
+
+  getRoomPreview(code: string) {
+    this.dropStaleRooms()
+    const room = this.rooms.get(code.toUpperCase())
+    return room
+      ? { code: room.code, hostName: room.hostName, hostHeroId: room.hostHeroId }
+      : null
+  }
+
+  private newRoomCode() {
+    let code: string
+    do {
+      code = Array.from(
+        { length: ROOM_CODE_LENGTH },
+        () => ROOM_ALPHABET[randomInt(ROOM_ALPHABET.length)],
+      ).join('')
+    } while (this.rooms.has(code))
+    return code
+  }
+
+  private dropStaleRooms() {
+    const deadline = Date.now() - ROOM_LIFETIME_MS
+    for (const room of this.rooms.values()) {
+      if (room.touchedAt < deadline) {
+        this.rooms.delete(room.code)
+      }
+    }
+  }
+
+  private assertFree(userId: string) {
+    if (this.userMatch.has(userId)) {
+      throw new Error('You are already in a match')
+    }
+  }
 
   enqueue(player: QueuedPlayer) {
     this.removeFromQueue(player.userId)
-    if (this.userMatch.has(player.userId)) {
-      throw new Error('You are already in a match')
-    }
+    this.leaveRooms(player.userId)
+    this.assertFree(player.userId)
 
     const opponent = this.queue.find((item) => item.userId !== player.userId)
     if (!opponent) {
@@ -52,10 +161,24 @@ export class GameService {
     }
   }
 
+  /** Closing an old tab must not take away the seat already held by a new one. */
+  dropSocket(userId: string, socketId: string) {
+    const index = this.queue.findIndex((item) => item.socketId === socketId)
+    if (index >= 0) {
+      this.queue.splice(index, 1)
+    }
+    for (const room of this.rooms.values()) {
+      if (room.waiting?.userId === userId && room.waiting.socketId === socketId) {
+        room.waiting = null
+      }
+    }
+  }
+
   createLiveMatch(
     matchId: string,
     playerOne: QueuedPlayer,
     playerTwo: QueuedPlayer,
+    isFriendly = false,
   ) {
     const state = createMatchState(
       matchId,
@@ -69,6 +192,7 @@ export class GameService {
         [playerOne.userId]: playerOne.socketId,
         [playerTwo.userId]: playerTwo.socketId,
       },
+      isFriendly,
     })
     this.userMatch.set(playerOne.userId, matchId)
     this.userMatch.set(playerTwo.userId, matchId)

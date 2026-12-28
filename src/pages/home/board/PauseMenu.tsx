@@ -47,6 +47,10 @@ export function PauseMenu({ onContinue }: PauseMenuProps) {
           <Button
             variant="gray"
             onClick={() => {
+              if (battleInProgress) {
+                setConfirmLeave(true)
+                return
+              }
               surrender()
               onContinue()
             }}

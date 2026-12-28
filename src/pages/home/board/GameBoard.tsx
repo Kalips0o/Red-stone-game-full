@@ -8,6 +8,9 @@ import { EndTurnButton } from "./EndTurnButton";
 import { OpeningHandButton } from "./OpeningHandButton";
 import { SectionSide } from "./SectionSide";
 import { RageBanner } from "./RageBanner";
+import { BattleActions } from "./BattleActions";
+import { canUseHeroPower } from "@/store/game/actions/hero-power";
+import { useGameStore } from "@/store/game/game.store";
 import { MAX_BOARD_CARDS } from "@/constants/game/core.constants";
 import { boardOf, tauntsOf } from "@/store/game/actions/combat";
 import { useSelectAttacker } from "@/store/game/actions/select-attacker";
@@ -15,6 +18,7 @@ import { DragonAnimation } from "@/components/DragonAnimation";
 import { BoardAtmosphere } from "@/components/board/BoardAtmosphere";
 import { Loader } from "@/components/ui/loader/Loader";
 import { ExitToMenuButton } from "./ExitToMenuButton";
+import { LeaveBattleGuard } from "./LeaveBattleGuard";
 import { usePauseStore } from "@/store/pause.store";
 import { getBoardAtmosphere, getBoardBackground } from "@/constants/game/campaign.constants";
 import { useMatchModeStore } from "@/store/match-mode.store";
@@ -38,6 +42,7 @@ export function GameBoard() {
   const [boardHit, setBoardHit] = useState(false);
   const opponentHealthRef = useRef(opponent.health);
   const canPlayCard = player.deck.some((card) => card.isOnHand && card.mana <= player.mana);
+  const canUsePower = useGameStore((state) => !isOnline && canUseHeroPower(state));
   const isPaused = usePauseStore((state) => state.isPaused);
   const cardAttackerId = useSelectAttacker((state) => state.cardAttackerId);
   const isPlayerActing = !isGameOver && currentTurn === "player" && !isPaused;
@@ -62,6 +67,7 @@ export function GameBoard() {
     if (!isIdleHint) return null;
     if (cardAttackerId && tauntsOf(opponent.deck).length > 0) return t("tauntBlocks");
     if (isBoardFull && canPlayCard) return t("boardFull");
+    if (canUsePower && !canPlayCard) return t("powerReady");
     return t(hasPlayedCard ? "endYourTurn" : canPlayCard ? "playOrEnd" : "noPlayable");
   };
   const playerHint = getPlayerHint();
@@ -105,6 +111,7 @@ export function GameBoard() {
       <div className={`board-theme board-theme--${atmosphere} flex items-center justify-center h-screen w-full overflow-clip`} style={boardStyle}>
         <BoardAtmosphere theme={atmosphere} />
         <ExitToMenuButton />
+        <LeaveBattleGuard />
         <Loader />
       </div>
     );
@@ -115,8 +122,10 @@ export function GameBoard() {
       <BoardAtmosphere theme={atmosphere} />
       {isOnline && <DragonAnimation />}
       <ExitToMenuButton />
+      <LeaveBattleGuard />
       {!isOnline && <OpeningHandButton />}
       {!isOnline && <RageBanner />}
+      {!isOnline && <BattleActions />}
       <div className="board-arena">
         <arena.Icon size={18} aria-hidden="true" />
         <div>

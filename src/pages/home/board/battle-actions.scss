@@ -1,0 +1,141 @@
+.board-theme > .battle-actions {
+  --action-size: 3.5rem;
+  position: absolute;
+  bottom: 1.6rem;
+  left: calc(3% + 15.9rem);
+  z-index: 30;
+  display: grid;
+  grid-template-columns: repeat(2, var(--action-size));
+  gap: 0.5rem;
+}
+
+.battle-action {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--action-size);
+  height: var(--action-size);
+  color: var(--action);
+  transition: transform 0.18s ease, filter 0.18s ease;
+
+  /* The cut gem: a rim and a dark face inside it. */
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    clip-path: polygon(28% 0, 72% 0, 100% 28%, 100% 72%, 72% 100%, 28% 100%, 0 72%, 0 28%);
+  }
+
+  &::before { background: linear-gradient(160deg, #ffe4ab, color-mix(in srgb, var(--action) 70%, #3a1210) 55%, #4b1713); }
+  &::after {
+    inset: 2px;
+    background: radial-gradient(circle at 34% 24%, color-mix(in srgb, var(--action) 46%, #2a0d12), #14070c 74%);
+  }
+
+  > svg { width: 46%; height: 46%; filter: drop-shadow(0 2px 3px #0009); }
+
+  &:focus-visible { outline: 2px solid #ffe4ab; outline-offset: 3px; }
+  &:hover, &:focus-visible { z-index: 2; }
+}
+
+.battle-action--ready {
+  animation: battle-action-ready 2.4s ease-in-out infinite;
+
+  &:hover { transform: translateY(-3px) scale(1.07); }
+  &:active { transform: scale(0.95); }
+}
+
+.battle-action:not(.battle-action--ready, .battle-action--passive) > svg { opacity: 0.55; }
+.battle-action--spent { filter: grayscale(0.9) brightness(0.62); }
+
+/* Relics that work by themselves look calmer than the ones to press. */
+.battle-action--passive::before { background: color-mix(in srgb, var(--action) 45%, #2a1014); }
+
+.battle-action__cost,
+.battle-action__uses {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.battle-action__cost {
+  top: -0.3rem;
+  left: -0.3rem;
+  border: 1px solid #c8ecff;
+  background: radial-gradient(circle at 35% 30%, #7dd3fc, #0369a1 70%);
+}
+
+.battle-action__uses {
+  right: -0.3rem;
+  bottom: -0.3rem;
+  border: 1px solid #ffe4ab;
+  background: radial-gradient(circle at 35% 30%, #f0c14b, #8a4b12 72%);
+}
+
+.battle-action__tip {
+  position: absolute;
+  bottom: calc(100% + 0.7rem);
+  left: 0;
+  display: grid;
+  gap: 3px;
+  width: 15rem;
+  padding: 10px 13px;
+  border: 1px solid color-mix(in srgb, var(--action) 70%, transparent);
+  border-radius: 10px;
+  background: #180b10f7;
+  box-shadow: 0 10px 28px #0a0204d9;
+  color: #f6e3d0;
+  font-size: 0.78rem;
+  line-height: 1.38;
+  text-align: left;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(6px);
+  transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s;
+  pointer-events: none;
+
+  strong { color: var(--action); font: 400 1.12rem / 1.1 Forum, Georgia, serif; }
+  em { color: #cfae98; font-size: 0.7rem; font-style: normal; }
+}
+
+.battle-action:hover .battle-action__tip,
+.battle-action:focus-visible .battle-action__tip {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+@keyframes battle-action-ready {
+  0%, 100% { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--action) 45%, transparent)); }
+  50% { filter: drop-shadow(0 0 11px var(--action)); }
+}
+
+@media (max-width: 1400px) {
+  .board-theme > .battle-actions { --action-size: 3rem; left: calc(3% + 12.8rem); }
+}
+
+@media (max-width: 1200px) {
+  .board-theme > .battle-actions {
+    --action-size: 2.5rem;
+    left: calc(3% + 10.7rem);
+    grid-template-columns: var(--action-size);
+    gap: 0.35rem;
+  }
+}
+
+@media (max-width: 992px) {
+  .board-theme > .battle-actions { --action-size: 2.1rem; bottom: 0.8rem; left: calc(3% + 8.6rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .battle-action, .battle-action__tip { animation: none; transition: none; }
+}

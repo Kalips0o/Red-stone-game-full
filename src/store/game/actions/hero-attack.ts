@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import type { IGameStore } from '../game.types'
 import { healHero, replaceCard, tauntsOf } from './combat'
 import { useDamageStore } from './damage.store'
+import { surviveWithBackup } from './relics'
 
 interface ISoundStore {
   playPlayerScream: () => void;
@@ -52,10 +53,10 @@ export const attackHeroAction = (state: IGameStore, attackerId: string): IGameSt
   }
 
   const health = Math.max(0, target.health - attacker.attack)
-  return {
+  return surviveWithBackup({
     ...state,
     [attackerSide]: attackerHero,
     [targetSide]: { ...target, health },
     isGameOver: state.isGameOver || health <= 0,
-  }
+  })
 }

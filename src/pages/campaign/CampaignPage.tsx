@@ -1,7 +1,8 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Check, Droplet, Flame, Heart, Lock, Swords } from 'lucide-react'
-import { api, type CampaignProgress } from '@/api/client'
+import { api, firstClearShards, type CampaignProgress } from '@/api/client'
+import { Shards } from '@/components/relics/Shards'
 import { Heading } from '@/components/ui/heading/Heading'
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher'
 import { getArena } from '@/constants/game/arena.constants'
@@ -123,6 +124,12 @@ export function CampaignPage() {
                 <p className="duel-atlas__rage">
                   <Flame size={17} aria-hidden="true" />
                   <span><strong>{t('rageAtlas')}: {rage.name}.</strong> {rage.effect}</span>
+                </p>
+              )}
+              {selected.id > 0 && !isCleared(selected.id) && (
+                <p className="duel-atlas__bounty">
+                  <Shards amount={`+${firstClearShards(selected.id)}`} />
+                  {t('firstClearBounty')}
                 </p>
               )}
               <button className="duel-atlas__launch" type="button" onClick={startStage} disabled={!isAvailable}>

@@ -6,6 +6,7 @@ import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher'
 import { useI18n } from '@/i18n/use-i18n'
 import { useAuthStore } from '@/store/auth/auth.store'
 import { useHeroStore } from '@/store/hero/hero.store'
+import { getDestination } from '../setup/use-onboarding'
 import './auth.scss'
 
 interface Props {
@@ -36,8 +37,8 @@ export function AuthForm({ mode }: Props) {
       } else {
         await register(email, username, password)
       }
-      if (from === '/invite') {
-        navigate('/invite')
+      if (from) {
+        navigate(getDestination(from))
         return
       }
       navigate(heroId ? '/lobby' : '/setup/hero')

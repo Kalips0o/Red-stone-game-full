@@ -13,6 +13,7 @@ import { useGameStore } from '@/store/game/game.store'
 import { useMatchModeStore } from '@/store/match-mode.store'
 import { useNotificationStore } from '@/store/notiffication/notification.store'
 import { usePauseStore } from '@/store/pause.store'
+import { RewardSummary } from './RewardSummary'
 import '../auth/auth.scss'
 import './duel-result.scss'
 
@@ -129,6 +130,8 @@ export function PvePlayPage() {
     startGame(id)
   }
 
+  const hasNextStage = unlockedNext && parsedStageId !== undefined && parsedStageId < CAMPAIGN_STAGES.length
+
   if (!boardReady) {
     return <div className="queue-screen" aria-busy="true"><Loader /></div>
   }
@@ -144,19 +147,14 @@ export function PvePlayPage() {
             <img src={getOpponentAvatar(stage.id, false, opponentDead ? 'lose' : 'win')} alt="" />
             <strong>{stage.opponentName}</strong>
             <small>{t('enemyResult', { mood: t(opponentDead ? 'portraitLose' : 'portraitWin') })}</small>
-            {reward && (
-              <p>{t('xpReward', { xp: reward.xpGained })}{reward.leveledUp ? ` · ${t('levelUp')}` : ''}{unlockedNext ? ` · ${t('nextUnlocked')}` : ''}</p>
-            )}
+            {reward && <RewardSummary reward={reward} isStageUnlocked={unlockedNext} />}
             {won && !userId && (
               <>
                 <p>{t('guestWinHint')}</p>
                 <Button onClick={() => navigate('/register')}>{t('register')}</Button>
               </>
             )}
-            <Button variant={won && !userId ? 'secondary' : undefined} onClick={() => retry(parsedStageId)}>
-              {t('playAgain')}
-            </Button>
-            {unlockedNext && parsedStageId && parsedStageId < CAMPAIGN_STAGES.length && (
+            {hasNextStage && (
               <Button
                 onClick={() => {
                   retry(parsedStageId + 1)
@@ -166,6 +164,12 @@ export function PvePlayPage() {
                 {t('nextStage')}
               </Button>
             )}
+            <Button
+              variant={hasNextStage || (won && !userId) ? 'secondary' : undefined}
+              onClick={() => retry(parsedStageId)}
+            >
+              {t('playAgain')}
+            </Button>
             <Button variant="secondary" onClick={() => navigate(parsedStageId ? '/campaign' : '/lobby')}>
               {parsedStageId ? t('backToCampaign') : t('backToLobby')}
             </Button>

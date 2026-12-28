@@ -1,3 +1,4 @@
+import { STABLE_BUILD_USES } from '@/constants/game/powers.constants'
 import { type IGameFnStore, type IGameStore, type IHero } from '../game.types'
 
 export const initialPlayerData: IHero = {
@@ -24,6 +25,9 @@ keyof IGameFnStore
 	opponentName: 'Гвоздодёр Петрович',
 	aiDifficulty: 'normal',
 	heroPowerUsed: false,
+	heroPowerUsesLeft: STABLE_BUILD_USES,
 	opponentPowerUsed: false,
 	rage: 'calm',
+	relics: [],
+	usedRelics: [],
 }

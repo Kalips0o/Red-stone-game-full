@@ -5,6 +5,7 @@ import { type IGameStore} from './game.types'
 import { attackCardAction } from './actions/attack-card'
 import { attackHeroAction } from './actions/hero-attack'
 import { applyHeroPower } from './actions/hero-power'
+import { applyRelic } from './actions/relics'
 import { returnCardAction } from './actions/return-card'
 import { initialGameData } from './actions/initial-data'
 import { startGameAction } from './actions/start-game/start-game'
@@ -130,6 +131,10 @@ const useGameStore = create<PveGameStore>((set) => ({
             }
             return applyHeroPower(state);
         });
+    },
+
+    useRelic: (relicId) => {
+        set((state) => (canAct(state) ? applyRelic(state, relicId) : state));
     },
 
     isGameOver: false,

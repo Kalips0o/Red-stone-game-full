@@ -5,6 +5,7 @@ import { CampaignModule } from './campaign/campaign.module'
 import { GameModule } from './game/game.module'
 import { MatchesModule } from './matches/matches.module'
 import { PrismaModule } from './prisma/prisma.module'
+import { ShopModule } from './shop/shop.module'
 import { UsersModule } from './users/users.module'
 
 @Module({
@@ -15,6 +16,7 @@ import { UsersModule } from './users/users.module'
     AuthModule,
     CampaignModule,
     MatchesModule,
+    ShopModule,
     GameModule,
   ],
 })

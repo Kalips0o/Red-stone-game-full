@@ -1,8 +1,16 @@
 import { Injectable } from '@nestjs/common'
 import { MatchMode, MatchStatus } from '@prisma/client'
 import { CampaignService } from '../campaign/campaign.service'
+import { MAX_CAMPAIGN_STAGE } from '../campaign/campaign.stages'
 import { PrismaService } from '../prisma/prisma.service'
-import { applyXp, LOSS_XP, WIN_XP } from '../progression/progression'
+import {
+  applyXp,
+  duelShards,
+  firstClearShards,
+  LOSS_XP,
+  NEW_FRIEND_SHARDS,
+  WIN_XP,
+} from '../progression/progression'
 
 @Injectable()
 export class MatchesService {
@@ -21,7 +29,7 @@ export class MatchesService {
     })
   }
 
-  async finishMatch(matchId: string, winnerId: string | null) {
+  async finishMatch(matchId: string, winnerId: string | null, isFriendly = false) {
     const match = await this.prisma.match.update({
       where: { id: matchId },
       data: {
@@ -34,11 +42,16 @@ export class MatchesService {
     const playerIds = [match.playerOneId, match.playerTwoId].filter(
       (id): id is string => Boolean(id),
     )
+    const bonus =
+      isFriendly && (await this.isFirstDuel(match.playerOneId, match.playerTwoId))
+        ? NEW_FRIEND_SHARDS
+        : 0
 
     const rewards = []
     for (const playerId of playerIds) {
       const won = winnerId === playerId
-      rewards.push(await this.applyMatchReward(playerId, won))
+      const shards = duelShards(isFriendly ? 'friendly' : 'arena', won) + bonus
+      rewards.push(await this.applyMatchReward(playerId, won, shards))
     }
 
     return { match, rewards }
@@ -60,18 +73,23 @@ export class MatchesService {
       },
     })
 
-    const reward = await this.applyMatchReward(userId, won)
-    const campaignCleared =
-      won && stageId
-        ? await this.campaignService.markCleared(userId, stageId)
-        : undefined
+    const clearedStage = won ? stageId : undefined
+    const isFirstClear =
+      clearedStage !== undefined &&
+      (await this.campaignService.markCleared(userId, clearedStage))
+    const shards =
+      duelShards(stageId ? 'campaign' : 'training', won) +
+      (isFirstClear ? firstClearShards(clearedStage) : 0)
+    const reward = await this.applyMatchReward(userId, won, shards)
 
     return {
       match,
       reward: {
         ...reward,
-        campaignCleared,
-        unlockedStage: campaignCleared ? campaignCleared + 1 : undefined,
+        isFirstClear,
+        unlockedStage: clearedStage
+          ? Math.min(reward.campaignCleared + 1, MAX_CAMPAIGN_STAGE)
+          : undefined,
       },
     }
   }
@@ -90,7 +108,21 @@ export class MatchesService {
     })
   }
 
-  private async applyMatchReward(userId: string, won: boolean) {
+  private async isFirstDuel(playerOneId: string, playerTwoId: string | null) {
+    if (!playerTwoId) return false
+    const duels = await this.prisma.match.count({
+      where: {
+        status: MatchStatus.FINISHED,
+        OR: [
+          { playerOneId, playerTwoId },
+          { playerOneId: playerTwoId, playerTwoId: playerOneId },
+        ],
+      },
+    })
+    return duels === 1
+  }
+
+  private async applyMatchReward(userId: string, won: boolean, shards: number) {
     const user = await this.prisma.user.findUniqueOrThrow({
       where: { id: userId },
     })
@@ -102,6 +134,7 @@ export class MatchesService {
       data: {
         level: progress.level,
         xp: progress.xp,
+        shards: { increment: shards },
         wins: won ? { increment: 1 } : undefined,
         losses: won ? undefined : { increment: 1 },
       },
@@ -113,12 +146,14 @@ export class MatchesService {
         wins: true,
         losses: true,
         campaignCleared: true,
+        shards: true,
       },
     })
 
     return {
       ...updated,
       xpGained: gained,
+      shardsGained: shards,
       leveledUp: progress.leveledUp,
       won,
     }

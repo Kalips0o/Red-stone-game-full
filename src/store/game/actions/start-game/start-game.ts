@@ -10,6 +10,10 @@ import { useAttackedCardStore } from '../attacked-card';
 import { ensureOpeningPlay } from '../combat';
 import { useOpponentLineStore } from '../opponent-line.store';
 import { getSelectedHero } from "@/store/hero/hero.store";
+import { useAuthStore } from "@/store/auth/auth.store";
+import { toRelics } from "@/constants/game/relics.constants";
+import { earlyBuildMana } from "../relics";
+import { getHeroPowerMatchLimit, STABLE_BUILD_USES } from "@/constants/game/powers.constants";
 
 const getFirstCards = (deck: IGameCard[]): IGameCard[] =>
   deck.map((card, index) => ({
@@ -34,6 +38,7 @@ export const startGameAction = (stageId?: number): Partial<IGameStore> => {
   const hero = getSelectedHero();
   const playerHealth = Math.max(1, stage.playerHealth + hero.healthBonus);
   const playerMaxMana = Math.max(1, stage.playerMaxMana + hero.manaBonus);
+  const relics = toRelics(useAuthStore.getState().user?.equippedRelics).map((relic) => relic.id);
 
   return {
     ...initialGameData,
@@ -41,10 +46,13 @@ export const startGameAction = (stageId?: number): Partial<IGameStore> => {
     stageTitle: stage.title,
     opponentName: stage.opponentName,
     aiDifficulty: stage.aiDifficulty,
+    relics,
+    heroPowerUsesLeft: getHeroPowerMatchLimit(hero.id) ?? STABLE_BUILD_USES,
     player: {
       ...initialGameData.player,
       health: playerHealth,
       maxHealth: playerHealth,
+      mana: initialGameData.player.mana + earlyBuildMana(relics, 1),
       maxMana: playerMaxMana,
       deck: getFirstCards(playerInitialDeck),
     },

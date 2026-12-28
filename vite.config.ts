@@ -9,31 +9,32 @@ export default defineConfig({
 		react(),
 		VitePWA({
 			registerType: 'autoUpdate',
-			includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'masked-icon.svg'],
+			includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'favicons/mask-icon.svg'],
 			manifest: {
 				name: 'RedStone',
 				short_name: 'RedStone',
 				description: 'Best card game',
-				theme_color: '#123c64',
+				theme_color: '#1a070c',
+				background_color: '#1a070c',
 				icons: [
 					{
-						src: '/favicons/192x192.png',
+						src: '/favicons/192x192.png?v=3',
 						sizes: '192x192',
 						type: 'image/png',
 					},
 					{
-						src: '/favicons/512x512.png',
+						src: '/favicons/512x512.png?v=3',
 						sizes: '512x512',
 						type: 'image/png',
 					},
 					{
-						src: '/favicons/192x192.png',
+						src: '/favicons/192x192-maskable.png?v=3',
 						sizes: '192x192',
 						type: 'image/png',
 						purpose: 'maskable',
 					},
 					{
-						src: '/favicons/512x512.png',
+						src: '/favicons/512x512-maskable.png?v=3',
 						sizes: '512x512',
 						type: 'image/png',
 						purpose: 'maskable',

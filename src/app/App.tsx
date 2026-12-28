@@ -9,6 +9,7 @@ import { CampaignPage } from '@/pages/campaign/CampaignPage'
 import { OnlinePlayPage } from '@/pages/play/OnlinePlayPage'
 import { PvePlayPage } from '@/pages/play/PvePlayPage'
 import { ProfilePage } from '@/pages/profile/ProfilePage'
+import { ShopPage } from '@/pages/shop/ShopPage'
 import { SettingsPage } from '@/pages/settings/SettingsPage'
 import { RulesPage } from '@/pages/rules/RulesPage'
 import { FriendsPage } from '@/pages/friends/FriendsPage'
@@ -22,9 +23,10 @@ import { BackgroundMusic } from '@/components/BackgroundMusic'
 
 function OnlineRoute() {
   const location = useLocation()
-  const isFriendsParty = new URLSearchParams(location.search).get('party') === 'friends'
+  const params = new URLSearchParams(location.search)
+  const isGuestSeat = params.get('party') === 'friends' && params.get('seat') !== 'host'
   return (
-    <RequireSetup requireHero={!isFriendsParty}>
+    <RequireSetup requireHero={!isGuestSeat}>
       <OnlinePlayPage />
     </RequireSetup>
   )
@@ -106,9 +108,13 @@ export function App() {
         />
         <Route
           path="/invite"
+          element={<InvitePage />}
+        />
+        <Route
+          path="/shop"
           element={
-            <RequireSetup requireHero={false}>
-              <InvitePage />
+            <RequireSetup>
+              <ShopPage />
             </RequireSetup>
           }
         />

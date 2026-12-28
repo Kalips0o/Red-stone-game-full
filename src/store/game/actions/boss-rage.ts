@@ -4,6 +4,7 @@ import type { IGameCard, IGameStore, IHero } from '../game.types'
 import { boardOf, healHero, hitCard, replaceCard } from './combat'
 import { useDamageStore } from './damage.store'
 import { useSoundStore } from './hero-attack'
+import { answerRage } from './relics'
 
 type Sides = Pick<IGameStore, 'player' | 'opponent'>
 
@@ -137,5 +138,5 @@ export function shouldRage(state: IGameStore) {
 
 export function applyBossRage(state: IGameStore): IGameStore {
   const effect = EFFECTS[state.stageId]
-  return { ...state, ...effect?.({ player: state.player, opponent: state.opponent }), rage: 'raging' }
+  return answerRage({ ...state, ...effect?.({ player: state.player, opponent: state.opponent }), rage: 'raging' })
 }

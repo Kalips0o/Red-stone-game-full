@@ -33,3 +33,28 @@
 
 .duel-result__card small, .duel-result__card p:not(.auth-kicker) { color: #e8cdb9; font-size: .79rem; }
 .duel-result__card button { width: 100%; }
+
+.reward {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 100%;
+  margin: 4px 0;
+  padding: 10px 12px;
+  border-block: 1px solid #e8ba7147;
+  background: linear-gradient(90deg, transparent, #7a141c4d, transparent);
+}
+
+.reward__gains {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: #ffe4ab;
+  font-size: 0.95rem;
+
+  .shards { font-size: 1.5rem; }
+}
+
+.reward p { margin: 0; line-height: 1.4; }
+.reward a { color: #ffb48f; font-size: 0.82rem; text-decoration: underline; text-underline-offset: 3px; }
+.reward a:hover { color: #fff; }

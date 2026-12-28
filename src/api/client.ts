@@ -7,6 +7,9 @@ export interface AuthUser {
   wins: number
   losses: number
   campaignCleared: number
+  shards: number
+  relics: string[]
+  equippedRelics: string[]
   createdAt: string
 }
 
@@ -20,8 +23,17 @@ export interface MatchReward {
   xpGained: number
   leveledUp: boolean
   won: boolean
+  shards: number
+  shardsGained: number
+  isFirstClear?: boolean
   campaignCleared?: number
   unlockedStage?: number
+}
+
+export interface RoomPreview {
+  code: string
+  hostName: string
+  hostHeroId: string
 }
 
 export interface CampaignStageProgress {
@@ -92,6 +104,22 @@ export const api = {
   history: () => request<MatchHistoryItem[]>('/api/matches/history'),
   campaign: () => request<CampaignProgress>('/api/campaign'),
   myCampaign: () => request<CampaignProgress>('/api/campaign/me'),
+  buyRelic: (relicId: string) =>
+    request<{ user: AuthUser }>('/api/shop/relics', {
+      method: 'POST',
+      body: JSON.stringify({ relicId }),
+    }),
+  equipRelics: (relicIds: string[]) =>
+    request<{ user: AuthUser }>('/api/shop/equipped', {
+      method: 'PUT',
+      body: JSON.stringify({ relicIds }),
+    }),
+  room: (code: string) => request<RoomPreview>(`/api/rooms/${encodeURIComponent(code)}`),
+}
+
+/** Mirrors `firstClearShards` in `server/src/progression/progression.ts`. */
+export function firstClearShards(stageId: number) {
+  return 40 + stageId * 10
 }
 
 export function xpToNextLevel(level: number) {

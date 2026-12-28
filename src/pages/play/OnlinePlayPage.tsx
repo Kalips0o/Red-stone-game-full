@@ -1,81 +1,88 @@
-import { useEffect, useRef } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useCallback, useEffect, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Button } from '@/components/ui/button/Button'
 import { Heading } from '@/components/ui/heading/Heading'
+import { RESULT_PORTRAIT_MS } from '@/constants/game/campaign.constants'
+import { useI18n } from '@/i18n/use-i18n'
 import { GameBoard } from '@/pages/home/board/GameBoard'
 import { useAuthStore } from '@/store/auth/auth.store'
-import { useMatchModeStore } from '@/store/match-mode.store'
-import { RESULT_PORTRAIT_MS } from '@/constants/game/campaign.constants'
-import { useNotificationStore } from '@/store/notiffication/notification.store'
-import { usePauseStore } from '@/store/pause.store'
-import { useOnlineStore } from '@/store/online/online.store'
 import { useFriendStore } from '@/store/friend/friend.store'
 import { useHeroStore } from '@/store/hero/hero.store'
-import { useI18n } from '@/i18n/use-i18n'
-import { useState } from 'react'
+import { useMatchModeStore } from '@/store/match-mode.store'
+import { useNotificationStore } from '@/store/notiffication/notification.store'
+import { useOnlineStore } from '@/store/online/online.store'
+import { usePauseStore } from '@/store/pause.store'
+import { parseRoomCode } from '../friends/room-code'
+import { RewardSummary } from './RewardSummary'
 import '../auth/auth.scss'
+import './duel-result.scss'
 
 export function OnlinePlayPage() {
   const navigate = useNavigate()
-  const location = useLocation()
-  const isFriendsParty = new URLSearchParams(location.search).get('party') === 'friends'
+  const [params] = useSearchParams()
+  const isFriendsParty = params.get('party') === 'friends'
+  const isHost = params.get('seat') === 'host'
+  const roomCode = parseRoomCode(params.get('room') ?? '')
   const friendId = useFriendStore((state) => state.friendId)
   const heroId = useHeroStore((state) => state.heroId)
+  const fighterId = isFriendsParty && !isHost ? friendId : heroId
   const { user, applyReward } = useAuthStore()
   const setMode = useMatchModeStore((state) => state.setMode)
   const {
     connect,
     joinQueue,
+    enterRoom,
     leaveQueue,
-    surrender,
     queueStatus,
     view,
     error,
+    roomError,
     reward,
     isGameOver,
   } = useOnlineStore()
-  const joinedRef = useRef(false)
   const [showResult, setShowResult] = useState(false)
   const hideNotice = useNotificationStore((state) => state.hide)
   const showNotice = useNotificationStore((state) => state.show)
   const resume = usePauseStore((state) => state.resume)
+  const { t } = useI18n()
+  const userId = user?.id
+  const exitPath = isFriendsParty && isHost ? '/friends' : '/lobby'
 
   useEffect(() => {
     resume()
   }, [resume])
   const isDraw = Boolean(view?.isGameOver && !view.winnerId)
   const playerWon = Boolean(!isDraw && (reward?.won ?? (view && view.winnerId === view.you.userId)))
-  const { t } = useI18n()
+
+  const takeSeat = useCallback(() => {
+    if (isFriendsParty) {
+      enterRoom(roomCode, fighterId)
+    } else {
+      joinQueue(fighterId)
+    }
+  }, [enterRoom, fighterId, isFriendsParty, joinQueue, roomCode])
 
   useEffect(() => {
     setMode('online')
-    if (!user) {
-      navigate('/login', { state: { from: isFriendsParty ? '/invite' : '/online' } })
-      return
+    if (!userId) {
+      navigate('/login', { state: { from: isFriendsParty ? `/invite?room=${roomCode}` : '/online' } })
+      return undefined
     }
-    if (isFriendsParty && !friendId) {
-      navigate('/invite')
-      return
+    if (isFriendsParty && !roomCode) {
+      navigate('/friends', { replace: true })
+      return undefined
     }
-    if (!isFriendsParty && !heroId) {
-      navigate('/setup/hero', { state: { from: '/online' } })
-      return
+    if (!fighterId) {
+      navigate(isFriendsParty ? `/invite?room=${roomCode}` : '/setup/hero', { state: { from: '/online' } })
+      return undefined
     }
     connect()
-    if (!joinedRef.current) {
-      joinedRef.current = true
-      joinQueue(isFriendsParty ? friendId : heroId)
-    }
-  }, [connect, friendId, heroId, isFriendsParty, joinQueue, navigate, setMode, user])
-
-  useEffect(() => {
+    takeSeat()
     return () => {
       const state = useOnlineStore.getState()
-      if (!state.view) {
-        state.leaveQueue()
-      }
+      if (!state.view) state.leaveQueue()
     }
-  }, [])
+  }, [connect, fighterId, isFriendsParty, navigate, roomCode, setMode, takeSeat, userId])
 
   useEffect(() => {
     if (reward) {
@@ -86,7 +93,7 @@ export function OnlinePlayPage() {
   useEffect(() => {
     if (!isGameOver) {
       setShowResult(false)
-      return
+      return undefined
     }
 
     hideNotice()
@@ -98,24 +105,35 @@ export function OnlinePlayPage() {
     return () => window.clearTimeout(timer)
   }, [hideNotice, isDraw, isGameOver, playerWon, showNotice, t])
 
+  const playAgain = () => {
+    hideNotice()
+    takeSeat()
+  }
+
+  const waitingText = () => {
+    if (roomError) return t(roomError === 'full' ? 'tableFull' : 'tableMissing')
+    if (queueStatus !== 'waiting') return t('connecting')
+    return t(isFriendsParty ? 'friendWaitingAtTable' : 'searching')
+  }
+
   if (!view) {
     return (
       <div className="queue-screen">
         <div className="queue-card">
-          <p className="auth-kicker">{t('lobbyKicker')}</p>
-          <Heading>{t('online')}</Heading>
-          <p className="lobby-meta">
-            {queueStatus === 'waiting' ? t('searching') : t('connecting')}
-          </p>
+          <Heading>{t(isFriendsParty ? 'friends' : 'online')}</Heading>
+          <p className="lobby-meta" role="status">{waitingText()}</p>
+          {isFriendsParty && !roomError && (
+            <p className="lobby-meta">{t('tableCode')}: <strong>{roomCode}</strong></p>
+          )}
           {error && <p className="queue-error">{error}</p>}
           <Button
             variant="secondary"
             onClick={() => {
               leaveQueue()
-              navigate(isFriendsParty ? '/invite' : '/lobby')
+              navigate(exitPath)
             }}
           >
-            {t('cancel')}
+            {t(roomError ? 'back' : 'cancel')}
           </Button>
         </div>
       </div>
@@ -125,28 +143,18 @@ export function OnlinePlayPage() {
   return (
     <>
       <GameBoard />
-      <button
-        className="absolute top-4 left-4 z-20 text-yellow-300"
-        onClick={() => surrender()}
-      >
-        {t('surrender')}
-      </button>
       {showResult && (
-        <div className="queue-screen" style={{ position: 'fixed', inset: 0, zIndex: 60 }}>
-          <div className="queue-card">
-            <Heading>
-              {isDraw ? t('draw') : playerWon ? t('victory') : t('defeat')}
-            </Heading>
-            {reward && (
-              <p className="lobby-meta">
-                {t('xpReward', { xp: reward.xpGained })} · {t('level', { level: reward.level })}
-                {reward.leveledUp ? ` · ${t('levelUp')}` : ''}
-              </p>
-            )}
-            <Button onClick={() => navigate(isFriendsParty ? '/invite' : '/lobby')}>
-              {isFriendsParty ? t('back') : t('backToLobby')}
+        <div className="queue-screen duel-result">
+          <section className="queue-card duel-result__card" aria-labelledby="duel-result-title">
+            <h2 id="duel-result-title">{t(isDraw ? 'draw' : playerWon ? 'victory' : 'defeat')}</h2>
+            <strong>{view.opponent.username}</strong>
+            {reward && <RewardSummary reward={reward} />}
+            <Button onClick={playAgain}>{t(isFriendsParty ? 'rematch' : 'nextOpponent')}</Button>
+            {isFriendsParty && <small>{t('rematchHint')}</small>}
+            <Button variant="secondary" onClick={() => navigate('/lobby')}>
+              {t('backToLobby')}
             </Button>
-          </div>
+          </section>
         </div>
       )}
     </>

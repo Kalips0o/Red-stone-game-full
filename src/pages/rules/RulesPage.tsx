@@ -5,6 +5,7 @@ import { Heading } from '@/components/ui/heading/Heading'
 import { LeaveBattleDialog } from '@/components/ui/leave-battle/LeaveBattleDialog'
 import { abandonBattle, useBattleSession } from '@/hooks/use-battle-session'
 import { ABILITIES } from '@/constants/game/abilities.constants'
+import { POWER_COST } from '@/constants/game/powers.constants'
 import { useI18n } from '@/i18n/use-i18n'
 import { useGameStore } from '@/store/game/game.store'
 import { usePauseStore } from '@/store/pause.store'
@@ -17,6 +18,8 @@ const SECTIONS = [
   ['cards', 'rulesCards'],
   ['combat', 'rulesCombat'],
   ['abilities', 'rulesAbilities'],
+  ['power', 'rulesPower'],
+  ['relics', 'rulesRelics'],
   ['table', 'rulesTable'],
 ] as const
 
@@ -138,6 +141,16 @@ export function RulesPage() {
             ))}
           </ul>
           <p>{t('rulesRageText')}</p>
+        </section>
+
+        <section className="rules-block" id="power">
+          <h2>{t('rulesPower')}</h2>
+          <p>{t('rulesPowerText', { cost: POWER_COST })}</p>
+        </section>
+
+        <section className="rules-block" id="relics">
+          <h2>{t('rulesRelics')}</h2>
+          <p>{t('rulesRelicsText')}</p>
         </section>
 
         <section className="rules-block" id="table">

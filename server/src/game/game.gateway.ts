@@ -13,7 +13,7 @@ import type { Server, Socket } from 'socket.io'
 import { JwtPayload } from '../auth/auth.types'
 import { MatchesService } from '../matches/matches.service'
 import { UsersService } from '../users/users.service'
-import { GameService } from './game.service'
+import { GameService, RoomError, type QueuedPlayer } from './game.service'
 
 interface AuthedSocket extends Socket {
   data: {
@@ -75,7 +75,7 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
       return
     }
 
-    this.gameService.removeFromQueue(user.sub)
+    this.gameService.dropSocket(user.sub, client.id)
     const matchId = this.gameService.getMatchIdByUser(user.sub)
     if (!matchId) {
       return
@@ -97,56 +97,102 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
     @ConnectedSocket() client: AuthedSocket,
     @MessageBody() body?: { heroId?: string },
   ) {
-    if (!client.data.user) {
-      client.emit('match:error', { message: 'Authentication required' })
-      return
-    }
-    const user = client.data.user
-    await client.join(user.sub)
-    const profile = await this.usersService.findById(user.sub)
-    if (!profile) {
-      client.emit('match:error', { message: 'User not found' })
-      return
-    }
-
     try {
-      const pair = this.gameService.enqueue({
-        userId: profile.id,
-        username: profile.username,
-        heroId: body?.heroId ?? 'astra',
-        socketId: client.id,
-      })
-
+      const pair = this.gameService.enqueue(await this.seatPlayer(client, body?.heroId))
       if (!pair) {
         client.emit('queue:waiting')
         return
       }
-
-      const match = await this.matchesService.createPvpMatch(
-        pair.opponent.userId,
-        pair.player.userId,
-      )
-      const liveState = this.gameService.createLiveMatch(
-        match.id,
-        pair.opponent,
-        pair.player,
-      )
-      const live = this.gameService.getLiveMatch(liveState.matchId)!
-
-      for (const player of live.state.players) {
-        const opponent = live.state.players.find(
-          (item) => item.userId !== player.userId,
-        )
-        this.server.to(player.userId).emit('match:found', {
-          matchId: live.state.matchId,
-          opponent: opponent
-            ? { userId: opponent.userId, username: opponent.username }
-            : null,
-        })
-        this.server.to(player.userId).emit('match:state', this.viewFor(live, player.userId))
-      }
+      await this.startMatch(pair, false)
     } catch (error) {
       client.emit('match:error', { message: this.errorMessage(error) })
+    }
+  }
+
+  @SubscribeMessage('room:create')
+  async createRoom(
+    @ConnectedSocket() client: AuthedSocket,
+    @MessageBody() body?: { heroId?: string },
+  ) {
+    try {
+      const code = this.gameService.createRoom(await this.seatPlayer(client, body?.heroId))
+      client.emit('room:waiting', { code })
+    } catch (error) {
+      client.emit('match:error', { message: this.errorMessage(error) })
+    }
+  }
+
+  @SubscribeMessage('room:enter')
+  async enterRoom(
+    @ConnectedSocket() client: AuthedSocket,
+    @MessageBody() body?: { code?: string; heroId?: string },
+  ) {
+    try {
+      const code = String(body?.code ?? '')
+      const pair = this.gameService.enterRoom(code, await this.seatPlayer(client, body?.heroId))
+      if (!pair) {
+        client.emit('room:waiting', { code: code.toUpperCase() })
+        return
+      }
+      await this.startMatch(pair, true)
+    } catch (error) {
+      if (error instanceof RoomError) {
+        client.emit('room:error', { reason: error.reason })
+        return
+      }
+      client.emit('match:error', { message: this.errorMessage(error) })
+    }
+  }
+
+  @SubscribeMessage('room:leave')
+  leaveRoom(@ConnectedSocket() client: AuthedSocket) {
+    if (client.data.user) {
+      this.gameService.leaveRooms(client.data.user.sub)
+    }
+  }
+
+  /** The first message may arrive before `handleConnection` has checked the token. */
+  private async seatPlayer(client: AuthedSocket, heroId?: string): Promise<QueuedPlayer> {
+    const token = this.extractToken(client)
+    if (!client.data.user && token) {
+      client.data.user = await this.jwtService.verifyAsync<JwtPayload>(token)
+    }
+    const user = this.requireUser(client)
+    await client.join(user.sub)
+    const profile = await this.usersService.findById(user.sub)
+    if (!profile) {
+      throw new Error('User not found')
+    }
+    return {
+      userId: profile.id,
+      username: profile.username,
+      heroId: heroId ?? 'astra',
+      socketId: client.id,
+    }
+  }
+
+  private async startMatch(
+    pair: { opponent: QueuedPlayer; player: QueuedPlayer },
+    isFriendly: boolean,
+  ) {
+    const match = await this.matchesService.createPvpMatch(
+      pair.opponent.userId,
+      pair.player.userId,
+    )
+    this.gameService.createLiveMatch(match.id, pair.opponent, pair.player, isFriendly)
+    const live = this.gameService.getLiveMatch(match.id)!
+
+    for (const player of live.state.players) {
+      const opponent = live.state.players.find(
+        (item) => item.userId !== player.userId,
+      )
+      this.server.to(player.userId).emit('match:found', {
+        matchId: live.state.matchId,
+        opponent: opponent
+          ? { userId: opponent.userId, username: opponent.username }
+          : null,
+      })
+      this.server.to(player.userId).emit('match:state', this.viewFor(live, player.userId))
     }
   }
 
@@ -216,6 +262,7 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
         const result = await this.matchesService.finishMatch(
           live.state.matchId,
           live.state.winnerId,
+          live.isFriendly,
         )
         for (const reward of result.rewards) {
           this.server.to(reward.id).emit('match:ended', reward)
@@ -238,6 +285,7 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
     const result = await this.matchesService.finishMatch(
       live.state.matchId,
       live.state.winnerId,
+      live.isFriendly,
     )
     for (const reward of result.rewards) {
       this.server.to(reward.id).emit('match:ended', reward)

@@ -14,12 +14,25 @@ interface OnlineStore extends IGameStore {
   error: string | null
   reward: MatchReward | null
   opponentName: string
+  /** Code of the private table where the player is waiting for a friend. */
+  roomCode: string | null
+  roomError: 'not-found' | 'full' | null
   connect: () => void
   disconnect: () => void
   joinQueue: (characterId?: string | null) => void
+  createRoom: (characterId?: string | null) => void
+  enterRoom: (code: string, characterId?: string | null) => void
   leaveQueue: () => void
   surrender: () => void
 }
+
+type SeatRequest =
+  | { event: 'queue:join'; payload: { heroId: string } }
+  | { event: 'room:create'; payload: { heroId: string } }
+  | { event: 'room:enter'; payload: { heroId: string; code: string } }
+
+/** Repeated after a reconnect: the server frees the seat when the socket drops. */
+let seatRequest: SeatRequest | null = null
 
 function toGameCard(card: OnlineCard, extras: Partial<IGameCard> = {}): IGameCard {
   return {
@@ -75,8 +88,11 @@ function mapView(view: OnlineView | null) {
       stageTitle: 'Online',
       aiDifficulty: 'normal' as const,
       heroPowerUsed: true,
+      heroPowerUsesLeft: 0,
       opponentPowerUsed: true,
       rage: 'calm' as const,
+      relics: [],
+      usedRelics: [],
     }
   }
 
@@ -108,13 +124,45 @@ function mapView(view: OnlineView | null) {
     stageTitle: 'Online',
     aiDifficulty: 'normal' as const,
     heroPowerUsed: true,
+    heroPowerUsesLeft: 0,
     opponentPowerUsed: true,
     rage: 'calm' as const,
   }
 }
 
-export const useOnlineStore = create<OnlineStore>((set, get) => ({
+export const useOnlineStore = create<OnlineStore>((set, get) => {
+  const takeSeat = (request: SeatRequest) => {
+    if (get().view && !get().isGameOver) {
+      return
+    }
+    seatRequest = request
+    get().connect()
+    const socket = get().socket
+    // Before the first connection the `connect` handler sends the request.
+    if (socket?.connected) {
+      socket.emit(request.event, request.payload)
+    }
+    set({
+      queueStatus: 'waiting',
+      reward: null,
+      error: null,
+      roomError: null,
+      roomCode: request.event === 'room:enter' ? request.payload.code : null,
+      view: null,
+      isGameOver: false,
+      isGameStarted: false,
+    })
+  }
+
+  const heroOrDefault = (characterId?: string | null) =>
+    characterId ?? useHeroStore.getState().heroId ?? 'astra'
+
+  return {
   socket: null,
+  roomCode: null,
+  roomError: null,
+  relics: [],
+  usedRelics: [],
   view: null,
   queueStatus: 'idle',
   error: null,
@@ -131,6 +179,7 @@ export const useOnlineStore = create<OnlineStore>((set, get) => ({
   turn: 1,
   isPlayerTurnNotified: true,
   heroPowerUsed: true,
+  heroPowerUsesLeft: 0,
   opponentPowerUsed: true,
   rage: 'calm',
 
@@ -144,9 +193,27 @@ export const useOnlineStore = create<OnlineStore>((set, get) => ({
       transports: ['websocket'],
     })
 
+    socket.on('connect', () => {
+      if (seatRequest) {
+        socket.emit(seatRequest.event, seatRequest.payload)
+      }
+    })
     socket.on('queue:waiting', () => set({ queueStatus: 'waiting', error: null }))
     socket.on('queue:left', () => set({ queueStatus: 'idle' }))
-    socket.on('match:found', () => set({ queueStatus: 'found' }))
+    socket.on('room:waiting', ({ code }: { code: string }) => {
+      if (seatRequest?.event === 'room:create') {
+        seatRequest = { event: 'room:enter', payload: { ...seatRequest.payload, code } }
+      }
+      set({ roomCode: code, roomError: null, queueStatus: 'waiting', error: null })
+    })
+    socket.on('room:error', ({ reason }: { reason: 'not-found' | 'full' }) => {
+      seatRequest = null
+      set({ roomError: reason, roomCode: null, queueStatus: 'idle' })
+    })
+    socket.on('match:found', () => {
+      seatRequest = null
+      set({ queueStatus: 'found' })
+    })
     socket.on('match:state', (view: OnlineView) => {
       set({
         view,
@@ -163,9 +230,12 @@ export const useOnlineStore = create<OnlineStore>((set, get) => ({
   },
 
   disconnect: () => {
+    seatRequest = null
     get().socket?.disconnect()
     set({
       socket: null,
+      roomCode: null,
+      roomError: null,
       view: null,
       queueStatus: 'idle',
       reward: null,
@@ -174,27 +244,23 @@ export const useOnlineStore = create<OnlineStore>((set, get) => ({
     })
   },
 
-  joinQueue: (characterId) => {
-    if (get().view && !get().isGameOver) {
-      return
-    }
-    get().connect()
-    get().socket?.emit('queue:join', {
-      heroId: characterId ?? useHeroStore.getState().heroId ?? 'astra',
-    })
-    set({
-      queueStatus: 'waiting',
-      reward: null,
-      error: null,
-      view: null,
-      isGameOver: false,
-      isGameStarted: false,
-    })
-  },
+  joinQueue: (characterId) =>
+    takeSeat({ event: 'queue:join', payload: { heroId: heroOrDefault(characterId) } }),
+
+  createRoom: (characterId) =>
+    takeSeat({ event: 'room:create', payload: { heroId: heroOrDefault(characterId) } }),
+
+  enterRoom: (code, characterId) =>
+    takeSeat({ event: 'room:enter', payload: { code, heroId: heroOrDefault(characterId) } }),
 
   leaveQueue: () => {
-    get().socket?.emit('queue:leave')
-    set({ queueStatus: 'idle' })
+    seatRequest = null
+    const socket = get().socket
+    if (socket?.connected) {
+      socket.emit('queue:leave')
+      socket.emit('room:leave')
+    }
+    set({ queueStatus: 'idle', roomCode: null, roomError: null })
   },
 
   startGame: () => undefined,
@@ -204,6 +270,8 @@ export const useOnlineStore = create<OnlineStore>((set, get) => ({
     get().socket?.emit('match:attackCard', { attackerId, targetId }),
   attackHero: (attackerId) => get().socket?.emit('match:attackHero', { attackerId }),
   useHeroPower: () => undefined,
+  useRelic: () => undefined,
   endTurn: () => get().socket?.emit('match:endTurn'),
   surrender: () => get().socket?.emit('match:surrender'),
-}))
+  }
+})

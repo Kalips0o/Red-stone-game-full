@@ -1,11 +1,13 @@
-import { useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Droplets, Heart, Shield, Sparkles, Swords } from 'lucide-react'
+import { api, type RoomPreview } from '@/api/client'
 import { Button } from '@/components/ui/button/Button'
-import { Heading } from '@/components/ui/heading/Heading'
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher'
+import { getHeroAvatar } from '@/constants/game/characters.constants'
 import {
+  DEFAULT_FRIEND_ID,
   FRIEND_CHARACTERS,
   type FriendCharacter,
   type FriendId,
@@ -14,9 +16,11 @@ import { localizeFriend } from '@/i18n/friends.i18n'
 import { useI18n } from '@/i18n/use-i18n'
 import { useAuthStore } from '@/store/auth/auth.store'
 import { useFriendStore } from '@/store/friend/friend.store'
-import { useMatchModeStore } from '@/store/match-mode.store'
+import { JoinByCode } from './JoinByCode'
+import { parseRoomCode, roomPath } from './room-code'
 import '../auth/auth.scss'
 import '../setup/hero-select.scss'
+import './friends.scss'
 import './invite.scss'
 
 const MAX_HEALTH_SCALE = 30
@@ -107,12 +111,34 @@ function FriendSpotlight({ friend, name }: { friend: FriendCharacter; name: stri
 
 export function InvitePage() {
   const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const code = parseRoomCode(params.get('room') ?? '')
   const user = useAuthStore((state) => state.user)
-  const setMode = useMatchModeStore((state) => state.setMode)
   const storedFriendId = useFriendStore((state) => state.friendId)
   const setFriendId = useFriendStore((state) => state.setFriendId)
   const { language, t } = useI18n()
-  const [selectedId, setSelectedId] = useState<FriendId | null>(storedFriendId)
+  const [selectedId, setSelectedId] = useState<FriendId>(storedFriendId ?? DEFAULT_FRIEND_ID)
+  const [room, setRoom] = useState<RoomPreview | null>(null)
+  const [isMissing, setIsMissing] = useState(!code)
+
+  useEffect(() => {
+    if (!code) {
+      setIsMissing(true)
+      return undefined
+    }
+    let active = true
+    setIsMissing(false)
+    setRoom(null)
+    api.room(code)
+      .then((preview) => { if (active) setRoom(preview) })
+      .catch(() => { if (active) setIsMissing(true) })
+    return () => { active = false }
+  }, [code])
+
+  // The host has opened their own link: the seat is already waiting at the table.
+  useEffect(() => {
+    if (room && room.hostName === user?.username) navigate('/friends', { replace: true })
+  }, [navigate, room, user?.username])
 
   const friends = useMemo(
     () =>
@@ -122,79 +148,76 @@ export function InvitePage() {
       })),
     [language, t],
   )
+  const selected = friends.find((friend) => friend.id === selectedId) ?? friends[0]
 
-  const selected = useMemo(
-    () => friends.find((friend) => friend.id === selectedId) ?? null,
-    [friends, selectedId],
-  )
-
-  const startOnline = () => {
-    if (!selectedId) {
-      return
-    }
+  const takeSeat = () => {
     setFriendId(selectedId)
     if (!user) {
-      navigate('/login', { state: { from: '/invite' } })
+      navigate('/register', { state: { from: `/invite?room=${code}` } })
       return
     }
-    setMode('online')
-    navigate('/online?party=friends')
+    navigate(roomPath(code, false))
   }
 
   return (
     <div className="campaign-screen hero-select-screen">
       <div className="hero-select-shell invite-shell">
-        <header className="hero-select-header">
-          <div className="friends-head">
-            <p className="hero-select-kicker">{t('lobbyKicker')}</p>
-            <LanguageSwitcher />
+        <header className="invite-head">
+          {room && <img src={getHeroAvatar(room.hostHeroId)} alt="" />}
+          <div>
+            <h1>
+              {isMissing
+                ? t(code ? 'tableMissing' : 'inviteNoCode')
+                : room ? t('inviteFrom', { name: room.hostName }) : t('connecting')}
+            </h1>
+            <p>{t(isMissing ? 'tableMissingHint' : 'inviteSelectLead')}</p>
           </div>
-          <Heading>{t('inviteSelectTitle')}</Heading>
-          <p>{t('inviteSelectLead')}</p>
+          <LanguageSwitcher />
         </header>
 
-        <div className="hero-roster" role="listbox" aria-label={t('friendsRoster')}>
-          {friends.map((friend) => {
-            const isSelected = selectedId === friend.id
-            const RoleIcon = ROLE_ICONS[friend.id]
-
-            return (
-              <button
-                key={friend.id}
-                type="button"
-                role="option"
-                aria-selected={isSelected}
-                className={`hero-pick${isSelected ? ' hero-pick--selected' : ''}`}
-                style={{ ['--hero-accent' as string]: friend.accent }}
-                onClick={() => setSelectedId(friend.id)}
-              >
-                <span className="hero-pick__badge">
-                  <RoleIcon size={14} />
-                  {friend.role}
-                </span>
-                <img src={friend.avatarUrl} alt="" />
-                <strong>{friend.name}</strong>
-                <span className="hero-pick__title">{friend.title}</span>
-                <span className="hero-pick__meta">
-                  {friend.health} HP · {friend.maxMana} {t('manaShort')}
-                </span>
-              </button>
-            )
-          })}
-        </div>
-
-        {selected ? (
-          <FriendSpotlight friend={selected} name={selected.name} />
+        {isMissing ? (
+          <JoinByCode />
         ) : (
-          <div className="hero-spotlight hero-spotlight--empty">
-            <p>{t('pickFriend')}</p>
-          </div>
+          <>
+            <div className="hero-roster" role="listbox" aria-label={t('friendsRoster')}>
+              {friends.map((friend) => {
+                const isSelected = selectedId === friend.id
+                const RoleIcon = ROLE_ICONS[friend.id]
+
+                return (
+                  <button
+                    key={friend.id}
+                    type="button"
+                    role="option"
+                    aria-selected={isSelected}
+                    className={`hero-pick${isSelected ? ' hero-pick--selected' : ''}`}
+                    style={{ ['--hero-accent' as string]: friend.accent }}
+                    onClick={() => setSelectedId(friend.id)}
+                  >
+                    <span className="hero-pick__badge">
+                      <RoleIcon size={14} />
+                      {friend.role}
+                    </span>
+                    <img src={friend.avatarUrl} alt="" />
+                    <strong>{friend.name}</strong>
+                    <span className="hero-pick__title">{friend.title}</span>
+                    <span className="hero-pick__meta">
+                      {friend.health} HP · {friend.maxMana} {t('manaShort')}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+            <FriendSpotlight friend={selected} name={selected.name} />
+          </>
         )}
 
         <div className="hero-select-actions">
-          <Button disabled={!selectedId} onClick={startOnline}>
-            {selected ? t('toArenaAs', { name: selected.name }) : t('startOnline')}
-          </Button>
+          {!isMissing && (
+            <Button disabled={!room} onClick={takeSeat}>
+              {t(user ? 'takeSeat' : 'takeSeatSignIn')}
+            </Button>
+          )}
           <Button variant="secondary" onClick={() => navigate('/')}>
             {t('toHome')}
           </Button>
