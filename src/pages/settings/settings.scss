@@ -1,10 +1,13 @@
 .settings-screen {
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  overflow-y: auto;
   padding: 28px 20px 40px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   background:
     linear-gradient(180deg, #14060a99, #14060ae0),
     url('/assets/start-dark-hall.png') center / cover;
