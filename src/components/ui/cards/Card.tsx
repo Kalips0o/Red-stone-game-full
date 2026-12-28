@@ -89,7 +89,7 @@ export const Card: React.FC<CardStatsProps> = ({
       >
         {mana !== undefined && (
           <div 
-            className={`mana absolute top-1 ${isInHand ? 'mana-in-hand' : ''}`}
+            className={`mana ${isInHand ? 'mana-in-hand' : ''}`}
             data-value={mana}
             title={manaHint}
             aria-label={manaHint}
@@ -99,7 +99,7 @@ export const Card: React.FC<CardStatsProps> = ({
         )}
         {attack !== undefined && (
           <div 
-            className={`attack absolute bottom-1 ${isInHand ? 'attack-in-hand' : ''}`}
+            className={`attack ${isInHand ? 'attack-in-hand' : ''}`}
             data-value={attack}
             title={attackHint}
             aria-label={attackHint}
@@ -109,7 +109,7 @@ export const Card: React.FC<CardStatsProps> = ({
         )}
         {health !== undefined && (
           <div
-            className={`health absolute bottom-1 right-1 ${isInHand ? 'health-in-hand' : ''}`}
+            className={`health ${isInHand ? 'health-in-hand' : ''}`}
             title={healthHint}
             aria-label={healthHint}
           >
