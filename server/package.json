@@ -2,6 +2,7 @@
   "name": "red-stone-server",
   "version": "0.0.1",
   "private": true,
+  "packageManager": "npm@12.2.3",
   "scripts": {
     "build": "prisma generate && nest build",
     "start": "nest start",
