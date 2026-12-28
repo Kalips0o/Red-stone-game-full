@@ -70,6 +70,42 @@
   font-weight: 700;
 }
 
+.settings-name {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.settings-name label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #e8cdb9;
+  font-size: 0.82rem;
+}
+
+.settings-name input {
+  min-height: 46px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(232, 186, 113, 0.28);
+  background: rgba(20, 6, 10, 0.7);
+  color: #ffe8c8;
+  font-size: 1rem;
+}
+
+.settings-name-error {
+  margin: 0;
+  color: #fca5a5;
+  font-size: 0.82rem;
+}
+
+.settings-name-ok {
+  margin: 0;
+  color: #86efac;
+  font-size: 0.82rem;
+}
+
 .settings-lang {
   display: grid;
   grid-template-columns: 1fr 1fr;

@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { api, type AuthUser, type MatchReward } from '@/api/client'
 import { isHeroId } from '@/constants/game/characters.constants'
 import type { RelicId } from '@/constants/game/relics.constants'
+import { useGuestStore } from '@/store/guest/guest.store'
 import { useHeroStore } from '@/store/hero/hero.store'
 import { useOnlineStore } from '@/store/online/online.store'
 
@@ -14,6 +15,7 @@ interface AuthStore {
   register: (email: string, username: string, password: string) => Promise<void>
   ensureGuest: (username: string) => Promise<void>
   rememberHero: (heroId: string) => Promise<void>
+  rememberName: (username: string) => Promise<void>
   logout: () => Promise<void>
   buyRelic: (relicId: RelicId) => Promise<void>
   equipRelics: (relicIds: RelicId[]) => Promise<void>
@@ -97,6 +99,17 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
       return
     }
     const { user } = await api.setHero(heroId)
+    set({ user: adoptHero(user) })
+  },
+
+  rememberName: async (username) => {
+    const name = username.trim()
+    if (!get().user) {
+      useGuestStore.getState().setGuestName(name)
+      return
+    }
+    const { user } = await api.setName(name)
+    useGuestStore.getState().setGuestName(name)
     set({ user: adoptHero(user) })
   },
 

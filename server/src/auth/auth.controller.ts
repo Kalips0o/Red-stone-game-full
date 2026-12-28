@@ -14,6 +14,7 @@ import { AuthService } from './auth.service'
 import { CurrentUser } from './current-user.decorator'
 import { GuestDto } from './dto/guest.dto'
 import { SetHeroDto } from './dto/hero.dto'
+import { SetNameDto } from './dto/name.dto'
 import { LoginDto } from './dto/login.dto'
 import { RegisterDto } from './dto/register.dto'
 import { JwtAuthGuard } from './jwt-auth.guard'
@@ -84,6 +85,18 @@ export class AuthController {
   @UseGuards(JwtAuthGuard)
   async setHero(@CurrentUser() user: JwtPayload, @Body() dto: SetHeroDto) {
     return { user: await this.usersService.setHero(user.sub, dto.heroId) }
+  }
+
+  @Put('name')
+  @UseGuards(JwtAuthGuard)
+  async setName(
+    @CurrentUser() user: JwtPayload,
+    @Body() dto: SetNameDto,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    const next = await this.usersService.setUsername(user.sub, dto.username)
+    this.setAuthCookie(response, await this.authService.signToken(next.id, next.username))
+    return { user: next }
   }
 
   private setAuthCookie(response: Response, token: string) {

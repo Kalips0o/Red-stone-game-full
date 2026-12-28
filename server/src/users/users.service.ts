@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common'
+import { ConflictException, Injectable } from '@nestjs/common'
+import { Prisma } from '@prisma/client'
 import { PrismaService } from '../prisma/prisma.service'
 
 export const publicUserSelect = {
@@ -49,5 +50,26 @@ export class UsersService {
       data: { heroId } as never,
       select: publicUserSelect,
     })
+  }
+
+  async setUsername(userId: string, raw: string) {
+    const username = raw.trim()
+    const taken = await this.findByUsername(username)
+    if (taken && taken.id !== userId) {
+      throw new ConflictException('Username is already taken')
+    }
+
+    try {
+      return await this.prisma.user.update({
+        where: { id: userId },
+        data: { username },
+        select: publicUserSelect,
+      })
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        throw new ConflictException('Username is already taken')
+      }
+      throw error
+    }
   }
 }

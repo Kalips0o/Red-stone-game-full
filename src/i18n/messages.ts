@@ -3,7 +3,11 @@ import type { GameLanguage } from '@/store/settings/settings.store'
 export const messages = {
   ru: {
     settings: 'Настройки',
-    settingsHint: 'Язык, звуки и музыка применяются сразу ко всей игре.',
+    settingsHint: 'Имя, язык, звуки и музыка. Имя и язык сохраняются сразу.',
+    settingsNameHint: 'Так тебя видят в лобби, в онлайне и за столом с друзьями.',
+    nameSaved: 'Имя сохранено',
+    nameTaken: 'Это имя уже занято',
+    saveName: 'Сохранить имя',
     settingsAudio: 'Звук',
     settingsSoundHint: 'Удары, карты и крики на столе.',
     settingsMusicHint: 'Фоновая музыка зала и боя.',
@@ -262,7 +266,11 @@ export const messages = {
   },
   en: {
     settings: 'Settings',
-    settingsHint: 'Language, sounds, and music apply to the whole game immediately.',
+    settingsHint: 'Name, language, sounds, and music. Name and language save immediately.',
+    settingsNameHint: 'This is how others see you in the lobby, online, and at a friend’s table.',
+    nameSaved: 'Name saved',
+    nameTaken: 'That name is already taken',
+    saveName: 'Save name',
     settingsAudio: 'Audio',
     settingsSoundHint: 'Hits, cards, and cries at the table.',
     settingsMusicHint: 'Hall and battle background music.',

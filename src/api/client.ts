@@ -108,6 +108,11 @@ export const api = {
       method: 'PUT',
       body: JSON.stringify({ heroId }),
     }),
+  setName: (username: string) =>
+    request<{ user: AuthUser }>('/api/auth/name', {
+      method: 'PUT',
+      body: JSON.stringify({ username }),
+    }),
   logout: () => request<{ ok: boolean }>('/api/auth/logout', { method: 'POST' }),
   recordPve: (won: boolean, stageId?: number) =>
     request<{ reward: MatchReward }>('/api/matches/pve', {

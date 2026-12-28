@@ -132,7 +132,7 @@ export function LobbyPage() {
           )}
           <div className="hall-links">
             <button type="button" onClick={() => requestLeave('/setup/hero')}>{t('changeHero')}</button>
-            {!user && <button type="button" onClick={() => requestLeave('/setup/name')}>{t('changeName')}</button>}
+            <button type="button" onClick={() => navigate('/settings')}>{t('changeName')}</button>
           </div>
           <Link to="/shop" className="hall-relics" aria-label={t('relicSlots')}>
             {RELIC_SLOT_LEVELS.map((required, index) => {

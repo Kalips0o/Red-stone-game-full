@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/button/Button'
 import { Heading } from '@/components/ui/heading/Heading'
 import { LeaveBattleDialog } from '@/components/ui/leave-battle/LeaveBattleDialog'
 import { abandonBattle, useBattleSession } from '@/hooks/use-battle-session'
 import { useI18n } from '@/i18n/use-i18n'
+import { useAuthStore } from '@/store/auth/auth.store'
+import { useDisplayName } from '@/store/guest/use-display-name'
 import { useGameStore } from '@/store/game/game.store'
 import { usePauseStore } from '@/store/pause.store'
 import { useSettingsStore, type GameLanguage } from '@/store/settings/settings.store'
@@ -61,7 +63,17 @@ export function SettingsPage() {
   }, [battleInProgress, pause])
   const canReturnToGame = battleInProgress
   const [leaveTarget, setLeaveTarget] = useState<'/lobby' | '/setup/hero' | null>(null)
+  const displayName = useDisplayName()
+  const rememberName = useAuthStore((state) => state.rememberName)
+  const [name, setName] = useState(displayName)
+  const [nameError, setNameError] = useState('')
+  const [nameSaved, setNameSaved] = useState(false)
+  const [isSavingName, setIsSavingName] = useState(false)
   const { t } = useI18n()
+
+  useEffect(() => {
+    setName(displayName)
+  }, [displayName])
 
   const returnToGame = () => {
     resume()
@@ -84,6 +96,31 @@ export function SettingsPage() {
     setLanguage(next)
   }
 
+  const saveName = async (event: FormEvent) => {
+    event.preventDefault()
+    const nextName = name.trim()
+    setNameSaved(false)
+    if (nextName.length < 2) {
+      setNameError(t('nameShort'))
+      return
+    }
+    if (nextName.length > 20) {
+      setNameError(t('nameLong'))
+      return
+    }
+    setIsSavingName(true)
+    setNameError('')
+    try {
+      await rememberName(nextName)
+      setNameSaved(true)
+    } catch (error) {
+      const message = error instanceof Error ? error.message : t('genericError')
+      setNameError(message.toLowerCase().includes('already taken') ? t('nameTaken') : message)
+    } finally {
+      setIsSavingName(false)
+    }
+  }
+
   return (
     <div className="settings-screen">
       <div className="settings-shell">
@@ -92,6 +129,32 @@ export function SettingsPage() {
           <Heading>{t('settings')}</Heading>
           <p className="settings-lead">{t('settingsHint')}</p>
         </div>
+
+        <section className="settings-block">
+          <h2>{t('nickname')}</h2>
+          <p className="settings-lead">{t('settingsNameHint')}</p>
+          <form className="settings-name" onSubmit={(event) => void saveName(event)}>
+            <label>
+              {t('heroName')}
+              <input
+                value={name}
+                minLength={2}
+                maxLength={20}
+                autoComplete="nickname"
+                onChange={(event) => {
+                  setName(event.target.value)
+                  setNameError('')
+                  setNameSaved(false)
+                }}
+              />
+            </label>
+            {nameError && <p className="settings-name-error" role="alert">{nameError}</p>}
+            {nameSaved && !nameError && <p className="settings-name-ok" role="status">{t('nameSaved')}</p>}
+            <Button type="submit" disabled={isSavingName || name.trim() === displayName}>
+              {isSavingName ? t('wait') : t('saveName')}
+            </Button>
+          </form>
+        </section>
 
         <section className="settings-block">
           <h2>{t('language')}</h2>
