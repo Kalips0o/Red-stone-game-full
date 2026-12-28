@@ -16,7 +16,10 @@ export function NamePage() {
 
   useEffect(() => {
     if (user) {
-      navigate(heroId ? destination : '/setup/hero', { replace: true, state: { from: destination } })
+      navigate(destination.startsWith('/invite') || heroId ? destination : '/setup/hero', {
+        replace: true,
+        state: { from: destination },
+      })
     }
   }, [destination, heroId, navigate, user])
 
@@ -29,7 +32,9 @@ export function NamePage() {
       initialName={guestName ?? ''}
       onSubmit={(name) => {
         setGuestName(name)
-        navigate(heroId ? destination : '/setup/hero', { state: { from: destination } })
+        navigate(destination.startsWith('/invite') || heroId ? destination : '/setup/hero', {
+          state: { from: destination },
+        })
       }}
       onCancel={() => navigate('/')}
     />

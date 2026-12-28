@@ -22,8 +22,11 @@ import { useAuthStore } from '@/store/auth/auth.store'
 import { BackgroundMusic } from '@/components/BackgroundMusic'
 
 function OnlineRoute() {
+  const location = useLocation()
+  const params = new URLSearchParams(location.search)
+  const isGuestSeat = params.get('party') === 'friends' && params.get('seat') !== 'host'
   return (
-    <RequireSetup>
+    <RequireSetup requireHero={!isGuestSeat}>
       <OnlinePlayPage />
     </RequireSetup>
   )

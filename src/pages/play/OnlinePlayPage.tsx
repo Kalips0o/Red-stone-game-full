@@ -7,6 +7,7 @@ import { getHeroAvatar } from '@/constants/game/characters.constants'
 import { useI18n } from '@/i18n/use-i18n'
 import { GameBoard } from '@/pages/home/board/GameBoard'
 import { useAuthStore } from '@/store/auth/auth.store'
+import { useFriendStore } from '@/store/friend/friend.store'
 import { useGuestStore } from '@/store/guest/guest.store'
 import { useHeroStore } from '@/store/hero/hero.store'
 import { useMatchModeStore } from '@/store/match-mode.store'
@@ -26,6 +27,8 @@ export function OnlinePlayPage() {
   const roomCode = parseRoomCode(params.get('room') ?? '')
   const routeKey = `${isFriendsParty ? 'friends' : 'arena'}:${roomCode}`
   const heroId = useHeroStore((state) => state.heroId)
+  const friendId = useFriendStore((state) => state.friendId)
+  const fighterId = isFriendsParty && !isHost ? friendId : heroId
   const guestName = useGuestStore((state) => state.guestName)
   const { user, applyReward, ensureGuest } = useAuthStore()
   const setMode = useMatchModeStore((state) => state.setMode)
@@ -82,11 +85,11 @@ export function OnlinePlayPage() {
 
   const takeSeat = useCallback(() => {
     if (isFriendsParty) {
-      enterRoom(roomCode, heroId)
+      enterRoom(roomCode, fighterId)
     } else {
-      joinQueue(heroId)
+      joinQueue(fighterId)
     }
-  }, [enterRoom, heroId, isFriendsParty, joinQueue, roomCode])
+  }, [enterRoom, fighterId, isFriendsParty, joinQueue, roomCode])
 
   const leaveTable = () => {
     hideNotice()
@@ -114,10 +117,12 @@ export function OnlinePlayPage() {
       navigate('/friends', { replace: true })
       return undefined
     }
-    if (!heroId) {
-      navigate('/setup/hero', {
-        state: { from: isFriendsParty ? `/invite?room=${roomCode}` : '/online' },
-      })
+    if (isFriendsParty && !isHost && !friendId) {
+      navigate(`/invite?room=${roomCode}`, { replace: true })
+      return undefined
+    }
+    if ((!isFriendsParty || isHost) && !heroId) {
+      navigate('/setup/hero', { state: { from: '/online' } })
       return undefined
     }
     connect()
@@ -129,9 +134,11 @@ export function OnlinePlayPage() {
   }, [
     connect,
     ensureGuest,
+    friendId,
     guestName,
     heroId,
     isFriendsParty,
+    isHost,
     navigate,
     roomCode,
     setMode,
@@ -228,7 +235,11 @@ export function OnlinePlayPage() {
             {isFriendsParty && <small>{t('rematchHint')}</small>}
             <Button
               variant="secondary"
-              onClick={() => navigate('/setup/hero', { state: { from: `${window.location.pathname}${window.location.search}` } })}
+              onClick={() =>
+                navigate(isFriendsParty && !isHost ? `/invite?room=${roomCode}` : '/setup/hero', {
+                  state: { from: `${window.location.pathname}${window.location.search}` },
+                })
+              }
             >
               {t('changeHero')}
             </Button>
